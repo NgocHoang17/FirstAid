@@ -67,7 +67,7 @@ Ba tab: Trang chủ, Kiến thức, Hỏi đáp. Cài đặt trên app bar. Khô
 | Chọn bài | Nhãn người lớn/trẻ em/dùng chung và phạm vi |
 | Bài học | Nhận biết, hướng dẫn, hình, điều tránh và nguồn |
 | Theo bước | Tiêu đề, nội dung, hình trong cùng khối; trước/tiếp theo |
-| Nguồn | Tên tài liệu, đơn vị biên soạn, năm |
+| Nguồn | Bài học: tên tài liệu, đơn vị biên soạn, năm. Nguồn AI: thêm trang/revision và trạng thái kiểm lại trước khi mở |
 | Hỏi đáp | Câu hỏi, chọn/bỏ ảnh, thumbnail, gửi, trạng thái và citation |
 | Cài đặt | Nội dung ngoại tuyến và cập nhật thủ công |
 
@@ -75,7 +75,7 @@ Ba tab: Trang chủ, Kiến thức, Hỏi đáp. Cài đặt trên app bar. Khô
 
 ## 7. Admin
 
-Ba menu Bài sơ cứu, Danh mục và Nguồn tài liệu. Form bài có bước, chọn hình và tham chiếu. Preview dùng cùng dữ liệu với mobile. Lưu nháp, xuất bản và gỡ xuất bản cần diễn giải tác động rõ ràng. Chỉ một role ADMIN.
+Ba menu nội dung Bài sơ cứu, Danh mục và Nguồn tài liệu; thêm Thư viện ảnh, Nhật ký quản trị, Trạng thái hệ thống và Đổi mật khẩu khi kết nối backend thật. Form bài có bước, chọn hình và tham chiếu. Preview dùng cùng dữ liệu với mobile. Lưu nháp, xuất bản và gỡ xuất bản cần diễn giải tác động rõ ràng. Chỉ một role ADMIN.
 
 ## 8. Handoff và nghiệm thu
 

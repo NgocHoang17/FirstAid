@@ -11,6 +11,7 @@ const { Catalog } = require('../../src/modules/catalog/catalog.service');
 const { searchCatalog } = require('../../src/shared/query-params');
 const { createPool } = require('../../src/database/pool');
 const { Client } = require('pg');
+const emergencyCases = require('../../../contracts/assistant-emergency-cases.json');
 
 test('explicit database credentials reach pg with URL escaping and override URL credentials', async () => {
   for (const databaseUrl of ['postgresql://localhost/firstaid', 'postgresql://old:old@localhost/firstaid?application_name=test']) {
@@ -56,6 +57,21 @@ test('preserves emergency gate without treating educational questions as inciden
   assert.equal(clearCurrentIncident('Bạn tôi đang bất tỉnh'), true);
   assert.equal(clearCurrentIncident('Tôi đang học về người không thở trong bài học'), false);
   assert.equal(clearCurrentIncident('Giải thích kiến thức về bất tỉnh'), false);
+});
+
+test('gateway follows the shared AI incident contract even when the provider is unavailable', async () => {
+  const { Assistant } = require('../../src/modules/assistant/assistant.service');
+  const assistant = new Assistant(null, { aiBaseUrl: '', aiToken: '', aiMaxPerMinute: 20 }, () => {
+    throw new Error('Incident routing must not call the provider');
+  });
+  for (const { message, emergency } of emergencyCases) {
+    assert.equal(clearCurrentIncident(message), emergency, message);
+    const reply = await assistant.query({ request_id: randomUUID(), message });
+    assert.equal(reply.status, emergency ? 'emergency_redirect' : 'unavailable', message);
+    assert.deepEqual(reply.answer_blocks, []);
+    assert.deepEqual(reply.citations, []);
+    assert.equal(reply.safety_message_code, emergency ? 'CONTACT_HELP' : null);
+  }
 });
 test('validates request IDs, age and bounded user context', () => {
   const input = { client_request_id: randomUUID(), message: '  câu hỏi  ', age_group: null, context_mode: 'learning', context_messages: [' trước đó '] };

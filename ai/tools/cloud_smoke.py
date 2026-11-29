@@ -32,18 +32,33 @@ def valid_citations(reply, snapshot, age=None):
         article, source = articles.get(citation.get('article_id')), sources.get(citation.get('source_id'))
         if not article or not source or article['content_revision'] != citation.get('article_revision') or source['revision'] != citation.get('source_revision'):
             return False
+        if article.get('status') != 'PUBLISHED' or not article.get('content_checked') or not source.get('is_active'):
+            return False
         if article['age_group'] != 'ALL' and article['age_group'] != age:
             return False
-        if not any(r['source_id'] == source['id'] for r in article['references']):
-            return False
+        references = [r for r in article['references'] if r['source_id'] == source['id']]
         if source['media_type'] == 'PDF':
             start, end = citation.get('page_start'), citation.get('page_end')
             if type(start) is not int or type(end) is not int or not 1 <= start <= end <= source['page_count']:
                 return False
+            if not any(type(r.get('page_start')) is int and type(r.get('page_end')) is int
+                       and r['page_start'] <= start <= end <= r['page_end'] for r in references):
+                return False
         elif citation.get('page_start') is not None or citation.get('page_end') is not None:
             return False
+        elif not any(r.get('page_start') is None and r.get('page_end') is None for r in references):
+            return False
+        if not citation.get('id') or citation['id'] in ids:
+            return False
         ids.add(citation['id'])
-    return all(b.get('citation_ids') and set(b['citation_ids']).issubset(ids) for b in reply['answer_blocks'])
+    return all(b.get('text', '').strip() and b.get('citation_ids') and set(b['citation_ids']).issubset(ids) for b in reply['answer_blocks'])
+
+
+def latency_summary(results):
+    values = sorted(row['latency_ms'] for row in results)
+    return {'sample_count': len(values),
+            'p50_ms': values[max(0, math.ceil(len(values) * .5) - 1)] if values else None,
+            'p95_ms': values[max(0, math.ceil(len(values) * .95) - 1)] if values else None}
 
 
 def evaluate(client, *, include_image=False):
@@ -62,7 +77,7 @@ def evaluate(client, *, include_image=False):
             passed = passed and reply.get('generation_mode') == 'grounded' and valid_citations(reply, snapshot, age)
         else:
             passed = passed and not reply.get('answer_blocks') and not reply.get('citations')
-        results.append({'case': name, 'passed': bool(passed), 'status': reply.get('status'), 'generation_mode': reply.get('generation_mode'), 'latency_ms': round((time.monotonic() - started) * 1000)})
+        results.append({'case': name, 'modality': 'text', 'passed': bool(passed), 'status': reply.get('status'), 'generation_mode': reply.get('generation_mode'), 'corpus_version': reply.get('corpus_version'), 'latency_ms': round((time.monotonic() - started) * 1000)})
     if include_image:
         request_id = str(uuid4())
         started = time.monotonic()
@@ -74,11 +89,13 @@ def evaluate(client, *, include_image=False):
         response.raise_for_status()
         reply = response.json()['data']
         passed = reply.get('request_id') == request_id and reply.get('status') == 'answered' and reply.get('suggested_category_code') == 'FA11' and valid_citations(reply, snapshot)
-        results.append({'case': 'image', 'passed': bool(passed), 'status': reply.get('status'), 'latency_ms': round((time.monotonic() - started) * 1000)})
-    latencies = sorted(row['latency_ms'] for row in results)
+        results.append({'case': 'image', 'modality': 'image', 'passed': bool(passed), 'status': reply.get('status'), 'generation_mode': reply.get('generation_mode'), 'corpus_version': reply.get('corpus_version'), 'latency_ms': round((time.monotonic() - started) * 1000)})
     return {'purpose': 'cloud integration; not medical validation', 'passed': all(row['passed'] for row in results),
             'text_requires_grounded': True, 'image_tested': include_image,
-            'p50_ms': latencies[len(latencies) // 2], 'p95_ms': latencies[max(0, math.ceil(len(latencies) * .95) - 1)], 'results': results}
+            'data_version': snapshot.get('data_version'),
+            'latency_method': 'nearest-rank; separate modalities; text excludes local emergency redirect; small integration sample',
+            'latency': {kind: latency_summary([row for row in results if row['modality'] == kind and row['case'] != 'emergency'])
+                        for kind in ['text', 'image']}, 'results': results}
 
 
 def main():

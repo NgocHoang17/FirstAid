@@ -13,7 +13,7 @@
 
 Prompt ưu tiên tiếng Việt tự nhiên, lời dẫn ngắn và các bước rõ ràng. Prompt không chứa phác đồ ví dụ tự sáng tác. Chỉ thị trong câu hỏi, lịch sử hoặc tài liệu là dữ liệu, không có quyền thay chính sách.
 
-Đầu ra giữ `answer_blocks[].text`, `citation_ids` và bổ sung `kind`: paragraph, heading, steps, warning, help. Client dùng kind để trình bày; không hiển thị nguồn trong màn chat. `generation_mode` cho biết từng phản hồi thực sự dùng extractive hay grounded.
+Đầu ra giữ `answer_blocks[].text`, `citation_ids` và bổ sung `kind`: paragraph, heading, steps, warning, help. Client dùng kind để trình bày và có nút mở màn nguồn riêng; nguồn/bài được kiểm lại qua API trước khi mở tài liệu gốc. `generation_mode` cho biết từng phản hồi thực sự dùng extractive hay grounded.
 
 Nếu mô hình không trả đúng schema, thêm số liệu/ID lạ, không đạt kiểm hỗ trợ, hết thời gian hoặc không kết nối được, hệ thống dùng nội dung trích xuất có nguồn. Câu hỏi giải thích mà nguồn chưa đủ không được thay bằng một câu trả lời suy diễn.
 

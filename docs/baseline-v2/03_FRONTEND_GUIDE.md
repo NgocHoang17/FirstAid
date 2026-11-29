@@ -16,19 +16,19 @@ Mobile phục vụ học và tra cứu kiến thức sơ cứu cho người lớ
 
 ## 3. Hỏi đáp đa phương thức
 
-Màn hỏi đáp dùng bong bóng hội thoại, ô nhập cố định phía dưới, trạng thái đang trả lời và tự cuộn khi có tin mới. Người dùng hỏi tiếp trong phiên hoặc chọn Cuộc trò chuyện mới để xóa ngữ cảnh. Chỉ gửi tối đa bốn câu hỏi gần nhất theo contract; không lưu lịch sử mặc định. Citation được kiểm bên trong nhưng không hiển thị thành nút nguồn ở màn chat. Trang bài học và nguồn của bài vẫn hoạt động độc lập.
+Màn hỏi đáp dùng bong bóng hội thoại, ô nhập cố định phía dưới, trạng thái đang trả lời và tự cuộn khi có tin mới. Người dùng hỏi tiếp trong phiên hoặc chọn Cuộc trò chuyện mới để xóa ngữ cảnh. Chỉ gửi tối đa bốn câu hỏi gần nhất theo contract; không lưu lịch sử mặc định. Câu trả lời có nút Xem nguồn câu trả lời, mở citation trên một màn riêng. Trang bài học và nguồn của bài vẫn hoạt động độc lập.
 
 Người dùng nhập câu hỏi và tùy chọn một ảnh. Hiển thị ảnh thu nhỏ, nút bỏ ảnh, giới hạn dung lượng và trạng thái gửi. Chỉ gửi sau thao tác xác nhận của người dùng.
 
 Kiểm JPEG/PNG, tối đa 5 MiB và 16 megapixel. Không hiển thị ảnh lỗi như đã gửi thành công. Không tự suy tuổi từ ảnh. Không tự gửi lại khi kết nối trở lại.
 
-Thiếu bằng chứng, ảnh không rõ, ngoài phạm vi và lỗi dịch vụ phải có thông báo riêng. Giữ câu hỏi để sửa hoặc thử lại chủ động. Ảnh tạm được xóa khi bỏ ảnh, rời phiên hoặc hết thời hạn xử lý.
+Thiếu bằng chứng, ảnh không rõ, ngoài phạm vi và lỗi dịch vụ phải có thông báo riêng. Giữ câu hỏi để sửa hoặc thử lại chủ động. Bản ảnh tạm do trình chọn ảnh tạo trong cache của app được xóa sau khi đọc/kiểm tra, kể cả khi file lỗi; ảnh gốc trong thư viện được giữ. Preview và request dùng byte trong RAM, bỏ khi bỏ ảnh/gửi/rời phiên. Android thu hồi kết quả picker của phiên bị gián đoạn khi mở lại và dọn bản tạm, không tự khôi phục hay gửi ảnh đó.
 
-Không có đường truy cập nguồn qua citation thì không trình bày nguồn như đã xác minh. Nguồn hiển thị tên, đơn vị biên soạn, năm.
+Nguồn bài học hiển thị tên, đơn vị biên soạn, năm. Màn nguồn AI thêm trang PDF và revision, kiểm active/revision/đối tượng/trang tham chiếu qua API khi tải và ngay trước khi mở tài liệu gốc. Nguồn bị gỡ/đổi hoặc mạng lỗi hiển thị trạng thái chưa thể xác minh, không mở liên kết như bằng chứng còn hiệu lực. PDF chưa có URL vẫn hiện metadata, không tạo liên kết giả.
 
 ## 4. Admin
 
-Ba menu: Bài sơ cứu, Danh mục, Nguồn tài liệu. Bài gồm bước, hình và tham chiếu. Admin dùng session và CSRF. Kiểm expected_revision, giữ bản nhập khi xung đột và xác nhận trước khi bỏ sửa đổi.
+Ba menu nội dung: Bài sơ cứu, Danh mục, Nguồn tài liệu. Backend thật có thêm Thư viện ảnh, Nhật ký quản trị, Trạng thái hệ thống và Đổi mật khẩu theo mục 13 của contract. Bài gồm bước, hình và tham chiếu. Admin dùng session và CSRF. Kiểm expected_revision, giữ bản nhập khi xung đột và xác nhận trước khi bỏ sửa đổi.
 
 ## 5. Nghiệm thu
 

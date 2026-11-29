@@ -32,7 +32,7 @@ ai/.venv/Scripts/python.exe ai/tools/cloud_smoke.py --images
 
 `--check-provider` chỉ kiểm quyền truy cập model qua metadata API, chưa chứng minh đã sinh câu trả lời. `cloud_smoke.py` gửi các câu hỏi giáo dục mẫu qua Node, yêu cầu văn bản thực sự có `generation_mode=grounded` và citation khớp snapshot; extractive fallback làm ca kiểm cloud thất bại. `--images` kiểm thêm ảnh minh họa có sẵn. Báo cáo không lưu câu hỏi/câu trả lời, mặc định `.local/reports/cloud-smoke.json`. Lượt soạn và kiểm bằng chứng có thể phát sinh chi phí Gemini; chỉ chạy khi chủ động kiểm cloud.
 
-Model mẫu được đối chiếu với [danh sách model Google](https://ai.google.dev/gemini-api/docs/models). REST dùng [structured output](https://ai.google.dev/gemini-api/docs/structured-output) và [inline image](https://ai.google.dev/gemini-api/docs/image-understanding). Có thể đổi model theo quyền project. Đây là kiểm tích hợp; chất lượng diễn giải vẫn cần bộ đánh giá độc lập theo `evaluation/README.md`.
+Model mẫu được đối chiếu với [danh sách model Google](https://ai.google.dev/gemini-api/docs/models). REST dùng [structured output](https://ai.google.dev/gemini-api/docs/structured-output) và [inline image](https://ai.google.dev/gemini-api/docs/image-understanding). Có thể đổi model theo quyền project. Báo cáo cloud smoke tách p50/p95 cho văn bản và ảnh, kèm số mẫu, data_version và corpus_version; loại lượt chuyển hướng khẩn cấp local khỏi số đo xử lý văn bản AI. Mẫu ít chỉ phục vụ kiểm tích hợp. Khi nghiệm thu cần ghi thêm phần cứng server/model thực tế và đánh giá chất lượng diễn giải độc lập theo [phương pháp đánh giá](evaluation/README.md).
 
 ## Chạy FastAPI bằng Docker
 

@@ -61,7 +61,7 @@ def render(data):
     line('Hai nguồn gốc người dùng cung cấp: PNT2024, 47 trang PDF; NHI2022, 112 trang PDF. NHI là tài liệu tập huấn, có cả bài học và lượng giá.')
     line('Nguồn WEB là nguồn bổ sung chính thức, không phải nội dung trong hai PDF. Ngày truy cập không được thay cho năm xuất bản.')
     line('Năm 2025 của RCUK là năm công bố ghi trên trang. NHS không nêu năm xuất bản nên để trống, dù có ngày rà soát.')
-    line('Giao diện người dùng chỉ hiện tên tài liệu, đơn vị biên soạn và năm. Trang trích dẫn và ghi chú đối chiếu chỉ phục vụ dữ liệu nội bộ.')
+    line('Nguồn bài học hiện tên tài liệu, đơn vị biên soạn và năm. Màn nguồn AI thêm trang PDF và revision, kiểm lại nguồn/bài qua API trước khi mở tài liệu gốc. Ghi chú biên tập không hiển thị cho người đọc.')
     line()
     line('## 3. Độ phủ hai PDF')
     line()

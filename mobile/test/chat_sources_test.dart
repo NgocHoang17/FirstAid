@@ -6,6 +6,7 @@ import 'package:mobile/features/assistant/data/assistant_cubit.dart';
 import 'package:mobile/features/assistant/data/citation_service.dart';
 import 'package:mobile/features/assistant/presentation/assistant_page.dart';
 import 'package:mobile/features/assistant/presentation/chat_sources_view.dart';
+
 import 'support/mobile_fakes.dart';
 
 final source = <String, dynamic>{
@@ -14,6 +15,7 @@ final source = <String, dynamic>{
   'is_active': true,
   'title': 'Tài liệu kiểm thử',
   'publisher': 'Đơn vị kiểm thử',
+  'publication_year': 2024,
   'media_type': 'PDF',
   'page_count': 100,
   'original_url': 'https://example.org/manual.pdf',
@@ -41,53 +43,46 @@ ChatCitation citation() => ChatCitation({
 });
 
 void main() {
-  test(
-    'citation verification rejects changed sources, withdrawn articles, wrong age and unrelated pages',
-    () async {
-      final api = FakeApi();
-      var currentSource = {...source};
-      var currentArticle = article();
-      api.onGet = (path, _, _) async => response(
-        path.startsWith('/sources/') ? currentSource : currentArticle,
-      );
-      expect(
-        (await verifyCitation(api, citation(), 'ADULT'))['title'],
-        source['title'],
-      );
-      currentSource['revision'] = 3;
-      await expectLater(
-        verifyCitation(api, citation(), 'ADULT'),
-        throwsA(isA<StaleCitation>()),
-      );
-      currentSource = {...source};
-      currentArticle['status'] = 'DRAFT';
-      await expectLater(
-        verifyCitation(api, citation(), 'ADULT'),
-        throwsA(isA<StaleCitation>()),
-      );
-      currentArticle = article();
-      await expectLater(
-        verifyCitation(api, citation(), 'CHILD'),
-        throwsA(isA<StaleCitation>()),
-      );
-      final outside = citation()..json['page_start'] = 1;
-      await expectLater(
-        verifyCitation(api, outside, 'ADULT'),
-        throwsA(isA<StaleCitation>()),
-      );
-      expect(
-        sourceUri({...source, 'original_url': 'javascript:alert(1)'}),
-        isNull,
-      );
-      expect(
-        sourceUri({
-          ...source,
-          'original_url': 'https://user:secret@example.org',
-        }),
-        isNull,
-      );
-    },
-  );
+  test('citation verification rejects changed sources, withdrawn articles, wrong age and unrelated pages', () async {
+    final api = FakeApi();
+    var currentSource = {...source};
+    var currentArticle = article();
+    api.onGet = (path, _, _) async =>
+        response(path.startsWith('/sources/') ? currentSource : currentArticle);
+    expect(
+      (await verifyCitation(api, citation(), 'ADULT'))['title'],
+      source['title'],
+    );
+    currentSource['revision'] = 3;
+    await expectLater(
+      verifyCitation(api, citation(), 'ADULT'),
+      throwsA(isA<StaleCitation>()),
+    );
+    currentSource = {...source};
+    currentArticle['status'] = 'DRAFT';
+    await expectLater(
+      verifyCitation(api, citation(), 'ADULT'),
+      throwsA(isA<StaleCitation>()),
+    );
+    currentArticle = article();
+    await expectLater(
+      verifyCitation(api, citation(), 'CHILD'),
+      throwsA(isA<StaleCitation>()),
+    );
+    final outside = citation()..json['page_start'] = 1;
+    await expectLater(
+      verifyCitation(api, outside, 'ADULT'),
+      throwsA(isA<StaleCitation>()),
+    );
+    expect(
+      sourceUri({...source, 'original_url': 'javascript:alert(1)'}),
+      isNull,
+    );
+    expect(
+      sourceUri({...source, 'original_url': 'https://user:secret@example.org'}),
+      isNull,
+    );
+  });
   testWidgets(
     'source panel fits large text and checks revisions again before opening a document',
     (tester) async {
@@ -121,6 +116,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Trang 10–11 · Phiên bản nguồn 2'), findsOneWidget);
+      expect(find.text('Năm xuất bản: 2024'), findsOneWidget);
       expect(tester.takeException(), isNull);
       changed = true;
       await tester.scrollUntilVisible(find.text('Mở tài liệu gốc'), 250);
