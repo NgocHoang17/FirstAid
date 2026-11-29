@@ -86,7 +86,7 @@ Source — chỉ metadata, không nhét PDF vào snapshot:
 }
 ```
 
-Nguồn bổ sung chính thức dạng WEB dùng `media_type: "WEB"`, `original_url` HTTPS và `page_count: null`. `publication_year` là năm xuất bản đã xác minh hoặc null, không suy từ ngày truy cập. Nguồn PDF dùng `media_type: "PDF"` và số trang dương. SourceReference của WEB để `page_start` và `page_end` cùng null; không đánh số trang giả. SourceReference PDF vẫn yêu cầu trang hợp lệ trong tài liệu. Metadata chi tiết và ghi chú đối chiếu là dữ liệu nội bộ; giao diện nguồn chỉ hiện tên tài liệu, đơn vị biên soạn và năm.
+Nguồn bổ sung chính thức dạng WEB dùng `media_type: "WEB"`, `original_url` HTTPS và `page_count: null`. `publication_year` là năm xuất bản đã xác minh hoặc null, không suy từ ngày truy cập. Nguồn PDF dùng `media_type: "PDF"` và số trang dương. SourceReference của WEB để `page_start` và `page_end` cùng null; không đánh số trang giả. SourceReference PDF vẫn yêu cầu trang hợp lệ trong tài liệu. Giao diện nguồn bài học hiện tên tài liệu, đơn vị biên soạn và năm. Màn nguồn AI thêm trang/revision và chỉ mở URL metadata sau khi kiểm lại nguồn/bài hiện hành. Ghi chú biên tập và đường dẫn file nội bộ không hiển thị cho người đọc.
 
 Admin có thể lưu ghi chú nội bộ về đường dẫn file/hash; API public không lộ server path. `revision` tăng khi thay tệp gốc hoặc thay metadata có ảnh hưởng provenance. Không coi mỗi sửa typo metadata là một tài liệu y khoa mới; quy tắc tăng revision phải thống nhất trong service.
 
@@ -172,7 +172,7 @@ PUT Article gửi media_id, alt_text và caption; server tự tạo URL theo ID,
 
 GET `/api/v1/media/{id}` trả byte ảnh. Admin được xem ảnh đang biên tập. Người dùng công khai chỉ xem ảnh có liên kết tới bài public hợp lệ, danh mục và nguồn đang dùng. Gỡ xuất bản chặn đọc công khai ở request sau. Không cache HTTP công khai ảnh draft hoặc ảnh đã gỡ.
 
-Ảnh được lưu trong PostgreSQL `media_assets`, đi cùng sao lưu database. Ảnh tải lên chưa được gắn bài được giữ lại; không tự xóa tệp khi người biên tập bỏ ảnh khỏi một bước. Chưa có công cụ dọn media không còn tham chiếu.
+Ảnh được lưu trong PostgreSQL `media_assets`, đi cùng sao lưu database. Ảnh tải lên chưa được gắn bài được giữ lại; không tự xóa tệp khi người biên tập bỏ ảnh khỏi một bước. Admin có thể liệt kê và xóa ảnh chưa được bất kỳ bài nào tham chiếu, kể cả bản nháp, qua API ở mục 13.
 
 Ảnh bài học do Admin quản lý khác với ảnh câu hỏi AI ở mục 9.1. Mobile lưu metadata ảnh theo snapshot; tải byte ảnh khi có mạng. Khi chưa tải được, giữ nguyên hướng dẫn chữ và hiển thị trạng thái rõ ràng. Không cam kết ảnh upload mới luôn có sẵn ngoại tuyến; core offline tiếp tục dùng hình bundled.
 
@@ -293,7 +293,7 @@ Mọi key trên luôn có; các trường không dùng là null hoặc mảng r�
 
 | status | Quy tắc output | Hành vi UI |
 | --- | --- | --- |
-| answered | answer_blocks có nội dung; khẳng định y khoa có citation hợp lệ | Bong bóng trả lời dễ đọc; ẩn citation khỏi màn chat, có thể mở bài liên quan |
+| answered | answer_blocks có nội dung; khẳng định y khoa có citation hợp lệ | Bong bóng trả lời dễ đọc; nút xem nguồn mở màn citation riêng, có thể mở bài liên quan |
 | clarification_needed | clarification_question khác null; không kèm lời khuyên theo giả định | Hiện câu hỏi và input cho câu hỏi đầy đủ tiếp theo |
 | emergency_redirect | safety_message_code cố định; suggested category/article có thể null | Thẻ gọi hỗ trợ và mở danh mục/bài local phù hợp; không sinh thủ thuật tự do |
 | insufficient_evidence | Không có bằng chứng đủ; không bịa nguồn | Thông báo và gợi ý tìm bài/nhờ chuyên môn |

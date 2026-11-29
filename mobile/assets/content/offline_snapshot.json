@@ -440,7 +440,7 @@
       "code": "FA14",
       "name": "Dấu hiệu nghi đột quỵ",
       "group_code": "OTHER",
-      "description": "PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Chỉ biên soạn bài người lớn.",
+      "description": "PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Bài nhận biết dùng chung, đối chiếu thêm NHS_STROKE về phạm vi mọi lứa tuổi.",
       "keywords": [
         "Dấu hiệu nghi đột quỵ"
       ],
@@ -459,7 +459,7 @@
           "pages": []
         }
       },
-      "coverage_note": "PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Chỉ biên soạn bài người lớn.",
+      "coverage_note": "PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Bài nhận biết dùng chung, đối chiếu thêm NHS_STROKE về phạm vi mọi lứa tuổi.",
       "article_ids": [
         "f4aaec4e-0339-5d35-82e3-b3e025a0411d"
       ],
@@ -505,7 +505,7 @@
       "code": "FA16",
       "name": "Dị ứng nặng và phản vệ",
       "group_code": "OTHER",
-      "description": "NHI nhắc phản vệ trong côn trùng đốt. Chọn bài người lớn PNT và đối chiếu NHS, không kê liều.",
+      "description": "NHI nhắc phản vệ trong côn trùng đốt. Bài dùng chung dựa trên PNT và NHS_ANAPHYLAXIS; không kê liều.",
       "keywords": [
         "Dị ứng nặng và phản vệ"
       ],
@@ -527,7 +527,7 @@
           ]
         }
       },
-      "coverage_note": "NHI nhắc phản vệ trong côn trùng đốt. Chọn bài người lớn PNT và đối chiếu NHS, không kê liều.",
+      "coverage_note": "NHI nhắc phản vệ trong côn trùng đốt. Bài dùng chung dựa trên PNT và NHS_ANAPHYLAXIS; không kê liều.",
       "article_ids": [
         "8e0fe544-f4b8-5d8c-838c-d4b98260b568"
       ],
@@ -2759,6 +2759,6 @@
     }
   ],
   "facilities": [],
-  "data_version": "bundled-f493c5575bb0b837cfe1684c",
+  "data_version": "bundled-15a506802e1f409a9be5e600",
   "generated_at": "2026-11-05T00:00:00Z"
 }

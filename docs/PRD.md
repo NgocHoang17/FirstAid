@@ -25,7 +25,7 @@ Không có quiz, bài kiểm tra, chấm điểm hoặc chứng nhận. Không c
 
 Ảnh người dùng là đầu vào cho câu hỏi học tập, không phải bằng chứng để xác định bệnh hoặc mức độ thương tích. Câu trả lời y khoa cần được tài liệu truy xuất hỗ trợ. Hệ thống hỏi lại hoặc từ chối khi không đủ thông tin.
 
-Điểm nguồn hiển thị tên tài liệu, đơn vị biên soạn và năm. Trang PDF và vị trí trích dẫn phục vụ kiểm tra nội bộ. Không tuyên bố có thẩm định chuyên gia khi đồ án chỉ đối chiếu tài liệu.
+Nguồn của bài học hiển thị tên tài liệu, đơn vị biên soạn và năm. Trong Hỏi đáp, nút Xem nguồn câu trả lời mở danh sách citation với trang PDF và revision; ứng dụng kiểm lại nguồn/bài qua API trước khi mở tài liệu gốc. Khi mất mạng hoặc bằng chứng đã thay đổi, không trình bày nguồn như đã xác minh còn hiệu lực. Ghi chú biên tập và đường dẫn file nội bộ không hiển thị cho người đọc. Không tuyên bố có thẩm định chuyên gia khi đồ án chỉ đối chiếu tài liệu.
 
 ## Đặc tả
 

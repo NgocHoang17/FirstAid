@@ -2,13 +2,9 @@ const { checks: C, invalid, isObject, uuidPattern, Limiter, ApiFailure } = requi
 const { transaction } = require('../../database/pool');
 const { publicFilter } = require('../../database/row-mappers');
 const { traceId } = require('../../shared/observability');
+const { clearCurrentIncident } = require('./emergency-policy');
 const statuses = ['answered', 'clarification_needed', 'emergency_redirect', 'insufficient_evidence', 'out_of_scope', 'unavailable'];
 const keys = ['request_id', 'status', 'answer_blocks', 'citations', 'suggested_category_code', 'suggested_article_id', 'safety_message_code', 'clarification_question', 'corpus_version'];
-function clearCurrentIncident(message) {
-  const text = message.toLowerCase();
-  const has = phrases => phrases.some(p => text.includes(p));
-  return has(['đang ', 'ngay bây giờ', 'trước mặt tôi', 'bên cạnh tôi']) && has(['không thở', 'bất tỉnh', 'không đáp ứng', 'chảy máu ồ ạt']) && !has(['đang học', 'tìm hiểu', 'giả sử', 'ví dụ', 'bài học']);
-}
 function fallback(id, status) {
   return { request_id: id, status, answer_blocks: [], citations: [], suggested_category_code: null, suggested_article_id: null, safety_message_code: null, clarification_question: null, corpus_version: null };
 }
@@ -80,16 +76,25 @@ async function boundedJson(response) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 class Assistant {
+
   constructor(pool, config, transport = fetch) { this.pool = pool; this.config = config; this.transport = transport; this.limiter = new Limiter(config.aiMaxPerMinute, 60000); }
+
   prepare(body, ip) { const input = queryInput(body); this.limiter.check(ip); return input; }
+
   async query(input, image = null) {
+
     const { config } = this;
+
     if (clearCurrentIncident(input.message)) return { ...fallback(input.request_id, 'emergency_redirect'), safety_message_code: 'CONTACT_HELP' };
     if (!config.aiBaseUrl || !config.aiToken) return fallback(input.request_id, 'unavailable');
+
     let result;
+
     try {
+
       const headers = { 'X-Internal-Token': config.aiToken, 'X-Trace-Id': traceId() };
       let body;
+
       if (image) {
         body = new FormData();
         body.append('request', new Blob([JSON.stringify(input)], { type: 'application/json' }), 'request.json');
@@ -98,19 +103,25 @@ class Assistant {
       const response = await this.transport(config.aiBaseUrl + '/internal/v1/' + (image ? 'query-with-image' : 'query'), {
         method: 'POST', headers, body, redirect: 'error', signal: AbortSignal.timeout(image ? config.aiImageTimeoutMs : config.aiTimeoutMs),
       });
+
       if (image && [400, 413, 415].includes(response.status)) {
         await response.body?.cancel();
         throw new ApiFailure(response.status, { 400: 'VALIDATION_ERROR', 413: 'IMAGE_TOO_LARGE', 415: 'IMAGE_UNSUPPORTED' }[response.status], 'Yêu cầu ảnh không hợp lệ');
       }
+
       if (response.status !== 200) { await response.body?.cancel(); return fallback(input.request_id, 'unavailable'); }
       result = await boundedJson(response);
+
     } catch (error) {
       if (error instanceof ApiFailure) throw error;
       return fallback(input.request_id, 'unavailable');
     }
+
     // Check all citations against one consistent public-data revision.
     try { return await transaction(this.pool, db => validateResponse(db, result, input), true); }
     catch { return fallback(input.request_id, 'unavailable'); }
+
   }
 }
+
 module.exports = { Assistant, queryInput, clearCurrentIncident, fallback, validateResponse };

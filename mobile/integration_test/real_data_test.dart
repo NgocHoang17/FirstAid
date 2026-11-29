@@ -1,17 +1,43 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart' show deleteDatabase, getDatabasesPath;
 import 'package:mobile/app.dart';
 import 'package:mobile/core/network/app_services.dart';
 import 'package:mobile/core/storage/snapshot_store.dart';
 import 'package:mobile/features/assistant/data/assistant_cubit.dart';
+import 'package:mobile/features/assistant/data/learning_image_picker.dart';
 import 'package:mobile/features/settings/data/content_update_cubit.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Android cache copy is deleted while image preview remains in RAM',
+    (tester) async {
+      final root = await getTemporaryDirectory();
+      final copy = File(
+        '${root.path}/firstaid_image_test_${DateTime.now().microsecondsSinceEpoch}.png',
+      );
+      addTearDown(() async {
+        if (await copy.exists()) await copy.delete();
+      });
+      final bundled = await rootBundle.load(
+        'assets/illustrations/cool_burn.png',
+      );
+      await copy.writeAsBytes(bundled.buffer.asUint8List());
+      final selected = await LearningImagePicker().read(XFile(copy.path));
+      expect(selected.mime, 'image/png');
+      expect(selected.bytes, bundled.buffer.asUint8List());
+      expect(await copy.exists(), false);
+    },
+  );
 
   testWidgets('Real PostgreSQL, Node.js, RAG and Android share reviewed app data', (
     tester,

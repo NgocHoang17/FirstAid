@@ -106,6 +106,8 @@ Public API mobile không yêu cầu đăng nhập Admin hoặc CSRF. `/categorie
 
 Không có quiz, danh bạ, bản đồ, GPS hoặc quyền vị trí. Trong Hỏi đáp, người học có thể chọn, xem trước, bỏ ảnh JPEG/PNG rồi gửi kèm câu hỏi. Luồng gửi ảnh cần gateway hỗ trợ multipart và Gemini phía server. Không lưu ảnh hoặc lịch sử chat mặc định.
 
+Bản ảnh tạm do picker tạo trong cache ứng dụng được xóa ngay sau khi đọc/kiểm tra, kể cả file lỗi. Preview và gửi ảnh dùng RAM; ảnh gốc trong thư viện được giữ. Khi Android trả kết quả picker từ phiên đã bị hệ điều hành đóng, ứng dụng dọn bản cache thay vì tự khôi phục/gửi ảnh cũ. Việc xóa file là best effort khi hệ điều hành thu hồi quyền hoặc đã xóa file đó; không quét/xóa ảnh ngoài vùng tạm của ứng dụng.
+
 Mobile đọc được public snapshot v1 và v2. Chỉ thêm `--dart-define=FIRSTAID_SNAPSHOT_V2=true` khi gateway đã cung cấp schema 2. Payload danh bạ không có màn hình sử dụng. Snapshot giáo dục schema 2 được quy định trong [06](../docs/baseline-v2/06_SHARED_CONTRACTS.md).
 
 ## Kiểm tra
@@ -126,6 +128,8 @@ Chạy các lệnh từ thư mục `mobile`. `flutter pub get` tạo `.dart_tool
 
 `integration_test/real_data_test.dart` cần thiết bị Android/emulator, backend Node.js + PostgreSQL đã seed bộ 24 bài và FastAPI có corpus hoạt động. Đây là kiểm thử trực tiếp dịch vụ thật, không dùng API giả lập. Mỗi lần chạy tạo database SQLite test riêng và xóa khi kết thúc.
 
+Bộ kiểm này cũng xác nhận plugin thư mục tạm trên Android xóa bản cache ảnh sau khi đọc, trong khi preview vẫn còn trong RAM.
+
 ```powershell
 flutter devices
 flutter test integration_test/real_data_test.dart -d <ANDROID_DEVICE_ID> --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1
@@ -138,3 +142,11 @@ Lưu ảnh xem trước và bộ kiểm giao diện cá nhân trong `.local/` �
 ## Nguồn câu trả lời AI
 
 Trong câu trả lời AI, **Xem nguồn câu trả lời** hiển thị tài liệu, trang và phiên bản nguồn. App kiểm nguồn đang hoạt động, revision nguồn/bài, đối tượng và trang tham chiếu qua API public trước khi mở tài liệu gốc. Kiểm tra lại khi bấm mở liên kết; nguồn bị gỡ/đổi hoặc mạng lỗi sẽ không được mở như bằng chứng còn hiệu lực. Bài offline vẫn đọc được từ các tab nội dung.
+
+## Bản Android phát hành
+
+Chạy [công cụ tạo khóa ký](../tools/setup-android-signing.ps1) một lần trên máy phụ trách phát hành, có JDK `keytool` trong PATH. Sao lưu riêng `.local/android-signing/firstaid-upload.p12` và `android/key.properties`; không đưa khóa/mật khẩu lên Git. Dùng lại cùng khóa khi cập nhật app đã cài.
+
+Từ `mobile/`, chạy `flutter build apk --release --dart-define=API_BASE_URL=<URL_HTTPS_THỰC_TẾ_CÓ_/api/v1> --dart-define=FIRSTAID_SNAPSHOT_V2=true` sau khi đã cấu hình máy chủ. Thay toàn bộ phần `<...>` bằng URL HTTPS thật. APK ở `build/app/outputs/flutter-apk/app-release.apk`; kiểm chữ ký bằng Android Build Tools `apksigner verify --verbose` và thử cài/cập nhật trên thiết bị đích. Thiếu URL trong release thì bài bundled vẫn đọc được, nhưng cập nhật/chat chưa kết nối; HTTP chỉ được cho phép trong bản debug/profile.
+
+CI kiểm build APK debug và unit/widget, không dùng khóa phát hành hoặc chứng minh đã kiểm bản release trên điện thoại thật.

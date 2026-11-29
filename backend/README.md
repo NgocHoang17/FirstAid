@@ -117,6 +117,6 @@ npm.cmd run smoke:api -- -BaseUrl http://127.0.0.1:8080/api/v1
 
 ## Vận hành và API bổ sung
 
-Xem [OPERATIONS.md](OPERATIONS.md) để dùng health/readiness, trace log, đổi/reset mật khẩu, thư viện media, audit, backup/restore và test xuyên dịch vụ. OpenAPI 3.1 được phục vụ tại `/api/v1/openapi.json`. Chức năng mới nằm ở API/CLI backend; giao diện Admin hiện có được giữ nguyên.
+Xem [OPERATIONS.md](OPERATIONS.md) để dùng health/readiness, trace log, đổi/reset mật khẩu, thư viện media, audit, backup/restore và test xuyên dịch vụ. OpenAPI 3.1 được phục vụ tại `/api/v1/openapi.json`. Admin có màn thư viện ảnh, nhật ký, trạng thái hệ thống và đổi mật khẩu; reset mật khẩu còn có CLI cho người vận hành.
 
 Kết quả chạy thực tế và giới hạn đã kiểm: [VERIFICATION.md](VERIFICATION.md).

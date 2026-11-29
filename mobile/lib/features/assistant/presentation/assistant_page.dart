@@ -1,9 +1,10 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
-import 'package:image_picker/image_picker.dart';
+
 import '../../../core/theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../data/assistant_cubit.dart';
 import '../../../core/network/app_services.dart';
 import '../../../core/widgets/feature_widgets.dart';
@@ -12,6 +13,7 @@ import '../../first_aid/presentation/reference_article_view.dart';
 import '../../settings/data/content_update_cubit.dart';
 import 'chat_sources_view.dart';
 import '../data/citation_service.dart';
+import '../data/learning_image_picker.dart';
 
 class AssistantPage extends StatefulWidget {
   const AssistantPage({
@@ -38,45 +40,27 @@ class _AssistantPageState extends State<AssistantPage> {
   Uint8List? attachment;
   String? mime;
   bool picking = false;
+  final imagePicker = LearningImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    picking = true;
+    imagePicker.discardLostImages().whenComplete(() {
+      if (mounted) setState(() => picking = false);
+    });
+  }
 
   Future<void> pickPhoto() async {
     if (picking || cubit.state.sending) return;
     setState(() => picking = true);
     try {
-      final file = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        requestFullMetadata: false,
-      );
-      if (file == null || !mounted) return;
-      if (await file.length() > 5 * 1024 * 1024) {
-        throw const FormatException('Ảnh vượt quá 5 MiB.');
-      }
-      final bytes = await file.readAsBytes();
-      final type = bytes.length >= 8 && bytes[0] == 137 && bytes[1] == 80
-          ? 'image/png'
-          : bytes.length >= 3 && bytes[0] == 255 && bytes[1] == 216
-          ? 'image/jpeg'
-          : null;
-      if (type == null) {
-        throw const FormatException('Hãy chọn ảnh JPEG hoặc PNG.');
-      }
-      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      try {
-        final descriptor = await ui.ImageDescriptor.encoded(buffer);
-        try {
-          if (descriptor.width * descriptor.height > 16000000) {
-            throw const FormatException('Ảnh vượt quá 16 triệu điểm ảnh.');
-          }
-        } finally {
-          descriptor.dispose();
-        }
-      } finally {
-        buffer.dispose();
-      }
+      final selected = await imagePicker.pick();
+      if (selected == null || !mounted) return;
       if (mounted) {
         setState(() {
-          attachment = bytes;
-          mime = type;
+          attachment = selected.bytes;
+          mime = selected.mime;
         });
       }
     } catch (error) {

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/network/app_services.dart';
 import '../../../core/widgets/feature_widgets.dart';
 import '../data/assistant_cubit.dart';
@@ -149,6 +150,8 @@ class _CitationCardState extends State<_CitationCard> {
                 ),
               if (source != null) ...[
                 Text('Biên soạn: ${source!['publisher']}'),
+                if (source!['publication_year'] != null)
+                  Text('Năm xuất bản: ${source!['publication_year']}'),
                 const Text(
                   'Nguồn và bài tham chiếu còn hiệu lực tại lần kiểm tra này.',
                 ),

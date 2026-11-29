@@ -53,3 +53,25 @@ def test_cloud_smoke_rejects_extractive_fallback(library, artifact):
         report = cloud.evaluate(client)
     assert report['passed'] is False
     assert [r['passed'] for r in report['results']] == [False, False, False, True]
+    assert report['latency']['text']['sample_count'] == 3
+    assert report['latency']['image'] == {'sample_count': 0, 'p50_ms': None, 'p95_ms': None}
+
+
+def test_cloud_smoke_checks_article_page_bounds_and_duplicate_citations(library, artifact):
+    import copy
+    cloud_spec = importlib.util.spec_from_file_location('ai_cloud_smoke_bounds', Path(__file__).resolve().parents[1] / 'tools/cloud_smoke.py')
+    cloud = importlib.util.module_from_spec(cloud_spec)
+    cloud_spec.loader.exec_module(cloud)
+    from firstaid_rag.models import Query
+    from firstaid_rag.engine import Engine
+    from uuid import uuid4
+    reply = Engine(artifact).query(Query(request_id=uuid4(), message='Kiến thức CPR người lớn', age_group='ADULT', context_mode='learning')).model_dump(mode='json')
+    assert cloud.valid_citations(reply, library, 'ADULT')
+    invalid = copy.deepcopy(reply)
+    citation = next(c for c in invalid['citations'] if c['page_start'] is not None)
+    citation['page_start'] = citation['page_end'] = 1
+    assert not cloud.valid_citations(invalid, library, 'ADULT')
+    invalid = copy.deepcopy(reply)
+    invalid['citations'].append(copy.deepcopy(invalid['citations'][0]))
+    assert not cloud.valid_citations(invalid, library, 'ADULT')
+    assert cloud.latency_summary([{'latency_ms': n} for n in [1, 10, 100]]) == {'sample_count': 3, 'p50_ms': 10, 'p95_ms': 100}

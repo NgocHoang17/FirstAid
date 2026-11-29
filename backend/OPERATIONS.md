@@ -82,6 +82,6 @@ cd ..
 ai/.venv/Scripts/python.exe -m pytest ai/tests tools/tests -q
 ```
 
-Chỉ dùng DB thử. Integration Node tạo schema UUID riêng; test backup tạo database UUID riêng và cần CREATEDB. System test khởi động FastAPI thật bằng port ngẫu nhiên, kiểm chat/citation, stale evidence, ETag, publish/unpublish refresh và multipart, rồi dừng tiến trình và dọn dữ liệu test. CI thực hiện các nhóm này trên PostgreSQL 16 cùng kiểm thử/build Admin. Không dùng Gemini key cho CI mặc định.
+Chỉ dùng DB thử. Integration Node tạo schema UUID riêng; test backup tạo database UUID riêng và cần CREATEDB. System test khởi động FastAPI thật bằng port ngẫu nhiên, kiểm chat/citation, stale evidence, ETag, publish/unpublish refresh và multipart, rồi dừng tiến trình và dọn dữ liệu test. CI thực hiện các nhóm này trên PostgreSQL 16, kiểm thử/build/browser Admin và analyze/test/APK debug Flutter. Biến `FIRSTAID_TEST_SNAPSHOTS` chuyển fixture từ system test sang Flutter để ca xuất bản/gỡ bài luôn chạy trong CI. Không dùng Gemini key cho CI mặc định.
 
 Kiểm Android thật và chất lượng Gemini thật cần emulator/thiết bị cùng khóa/model hợp lệ; các ca local không chứng nhận hai phần này. Bộ đánh giá Gemini ở `ai/evaluation/`, hướng dẫn trong `ai/GROUNDED_GENERATION.md`.

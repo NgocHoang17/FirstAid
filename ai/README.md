@@ -61,7 +61,7 @@ Khi tích hợp, build từ snapshot của chính backend đang chạy. Dừng v
 
 Bộ phân loại dùng quy tắc tiếng Việt, có thể bỏ sót cách diễn đạt, lỗi chính tả hoặc ngữ cảnh phức tạp. Các alias chỉ phục vụ tìm kiếm. BM25 score không biểu thị độ tin cậy y khoa. Câu trả lời trích xuất chọn phần liên quan và giữ cảnh báo; chế độ sinh dùng nội dung truy xuất làm bằng chứng. Mỗi request nhận tối đa bốn câu hỏi trước từ client, server không lưu lịch sử chat.
 
-Dịch vụ chỉ lắng nghe localhost hoặc mạng riêng. Không mở trực tiếp ra Internet. Node.js chịu trách nhiệm session Admin, giới hạn request public và timeout 12 giây. Chế độ trích xuất không gọi provider và không có retry tự động.
+Dịch vụ chỉ lắng nghe localhost hoặc mạng riêng. Không mở trực tiếp ra Internet. Node.js chịu trách nhiệm session Admin, giới hạn request public và timeout cấu hình. Chế độ trích xuất mặc định 12 giây; cấu hình Gemini mẫu dùng ngân sách AI 30 giây, gateway 35 giây và mobile 40 giây theo contract. Chế độ trích xuất không gọi provider và không có retry tự động.
 
 ## Kiểm thử
 

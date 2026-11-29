@@ -14,10 +14,10 @@ Backend hiện dùng Node.js + Express và PostgreSQL. Mã Java/Maven trong back
 | Audit và vận hành | Nhật ký Admin, health/readiness, diagnostics AI, log JSON/trace ID |
 | Backup/restore | Cấu hình DB linh hoạt, dump nhất quán, đối chiếu hash từng bảng/media, chỉ restore DB mới |
 | Launcher Windows | PostgreSQL + Node + FastAPI + Admin, seed bảo toàn nội dung đã chỉnh |
-| CI | Node unit/integration, FastAPI thật qua HTTP, Python, backup/restore, Admin test/build |
+| CI | Node unit/integration, FastAPI thật qua HTTP, Python, backup/restore, Admin test/build/browser, Flutter analyze/test/APK debug với fixture xuất bản thật |
 
 Hướng dẫn cấu hình: [README backend](../backend/README.md). Endpoint, mật khẩu, media, audit, backup và lệnh test: [OPERATIONS.md](../backend/OPERATIONS.md). Đặc tả máy đọc được: `GET /api/v1/openapi.json`; hợp đồng nghiệp vụ: [06](baseline-v2/06_SHARED_CONTRACTS.md).
 
 Kiểm thử xuyên dịch vụ dùng DB/schema riêng, khởi động FastAPI thật, kiểm chatbot có citation, stale evidence, thay đổi ETag/corpus khi publish/unpublish và multipart ảnh. Kiểm media lifecycle chạy qua HTTP với backend test; không dùng database người dùng để chạy những ca có ghi/xóa dữ liệu.
 
-Các bước cần môi trường thực tế trước phát hành: nghiệm thu Android trên emulator/thiết bị; đánh giá Gemini văn bản/ảnh bằng khóa và model hợp lệ theo [hướng dẫn AI](../ai/GROUNDED_GENERATION.md); đối chiếu nguồn/quyền sử dụng hình và nội dung; chọn máy chủ, HTTPS và nơi lưu backup. Không coi kết quả test local là chứng nhận chất lượng câu trả lời Gemini hoặc nghiệm thu trên thiết bị.
+Các bước cần môi trường thực tế trước phát hành: nghiệm thu APK ký riêng trên thiết bị đích; đánh giá Gemini văn bản/ảnh bằng khóa và model hợp lệ theo [hướng dẫn AI](../ai/GROUNDED_GENERATION.md); đối chiếu nguồn/quyền sử dụng hình và nội dung; chọn máy chủ, HTTPS và nơi lưu backup. Kết quả Android emulator và giới hạn kiểm thử nằm trong [VERIFICATION](../backend/VERIFICATION.md). Không coi kết quả test local là chứng nhận chất lượng câu trả lời Gemini hoặc nghiệm thu trên mọi thiết bị.

@@ -54,7 +54,7 @@ Chỉ dùng hướng dẫn trong phạm vi và đối tượng của từng bài
 Hai nguồn gốc người dùng cung cấp: PNT2024, 47 trang PDF; NHI2022, 112 trang PDF. NHI là tài liệu tập huấn, có cả bài học và lượng giá.
 Nguồn WEB là nguồn bổ sung chính thức, không phải nội dung trong hai PDF. Ngày truy cập không được thay cho năm xuất bản.
 Năm 2025 của RCUK là năm công bố ghi trên trang. NHS không nêu năm xuất bản nên để trống, dù có ngày rà soát.
-Giao diện người dùng chỉ hiện tên tài liệu, đơn vị biên soạn và năm. Trang trích dẫn và ghi chú đối chiếu chỉ phục vụ dữ liệu nội bộ.
+Nguồn bài học hiện tên tài liệu, đơn vị biên soạn và năm. Màn nguồn AI thêm trang PDF và revision, kiểm lại nguồn/bài qua API trước khi mở tài liệu gốc. Ghi chú biên tập không hiển thị cho người đọc.
 
 ## 3. Độ phủ hai PDF
 
@@ -820,7 +820,7 @@ Dùng bài chung khi thao tác sơ cứu giống nhau và nguồn hỗ trợ c�
 
 ### FA14. Dấu hiệu nghi đột quỵ
 
-**Nhận xét nguồn:** PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Chỉ biên soạn bài người lớn.
+**Nhận xét nguồn:** PNT có BE FAST dạng ảnh. Không tìm thấy mục đột quỵ trong NHI. Bài nhận biết dùng chung, đối chiếu thêm NHS_STROKE về phạm vi mọi lứa tuổi.
 
 #### Dấu hiệu nghi đột quỵ
 
@@ -902,7 +902,7 @@ Dùng bài chung khi thao tác sơ cứu giống nhau và nguồn hỗ trợ c�
 
 ### FA16. Dị ứng nặng và phản vệ
 
-**Nhận xét nguồn:** NHI nhắc phản vệ trong côn trùng đốt. Chọn bài người lớn PNT và đối chiếu NHS, không kê liều.
+**Nhận xét nguồn:** NHI nhắc phản vệ trong côn trùng đốt. Bài dùng chung dựa trên PNT và NHS_ANAPHYLAXIS; không kê liều.
 
 #### Nghi phản vệ
 
@@ -1107,7 +1107,7 @@ Dùng bài chung khi thao tác sơ cứu giống nhau và nguồn hỗ trợ c�
 
 Chạy `python tools/generate_data_reference.py --check` để kiểm tra tài liệu khớp bộ dữ liệu.
 Khi nội dung thay đổi, sinh lại bằng `python tools/generate_data_reference.py`. Không chỉnh bản sinh độc lập với JSON.
-Dấu kiểm dữ liệu SHA-256: `640d924456ce312e992ee30ea2a051574742eae2b479fdf1c7ddae9e9006d1da`.
+Dấu kiểm dữ liệu SHA-256: `76d4bf84f736efa013f3f68fbdcec1012cf14c50991dc30d6d0933e871223eae`.
 
 ### Thuật ngữ
 
