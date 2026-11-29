@@ -35,12 +35,14 @@ Sao chép `ai/generation.example.json` thành `.local/generation.json`. Mặc đ
 
 ### Bật Gemini trên máy phát triển
 
+Có thể dùng công cụ cấu hình thay cho tạo file thủ công: từ thư mục gốc chạy `ai/.venv/Scripts/python.exe ai/tools/configure.py --mode grounded --set-key`, rồi `--check-provider` để kiểm quyền model. Nhập khóa trong terminal tương tác. [DEPLOYMENT.md](DEPLOYMENT.md) có quy trình khởi động và kiểm cloud qua Node, gồm việc phát hiện extractive fallback.
+
 1. Tạo khóa tại [Google AI Studio](https://aistudio.google.com/apikey). Model mẫu là `gemini-3.8-flash`; có thể đổi sang model hỗ trợ structured output được cấp quyền cho project của nhóm, theo [danh sách model](https://ai.google.dev/gemini-api/docs/models).
 2. Tạo `.local/gemini-key.txt` ở thư mục gốc dự án, dán duy nhất API key vào đó và lưu. Hoặc khai báo biến môi trường `GEMINI_API_KEY` trước khi chạy launcher; biến môi trường được ưu tiên. Không gửi khóa trong chat, không đặt vào Flutter hoặc file cấu hình mẫu trên Git. Thư mục `.local/` đã được Git bỏ qua.
 3. Sao chép cấu hình mẫu ở trên vào `.local/generation.json`, đổi `mode` thành `grounded`. Không thêm API key vào JSON. File JSON chỉ chứa lựa chọn provider/model và thời gian chờ.
 4. Khởi động lại dịch vụ bằng các lệnh bên dưới rồi chạy `flutter run` từ `mobile/`. Thời gian chờ chat mặc định của mobile là 40 giây.
 
-Khi bật `grounded`, câu hỏi hiện tại, tối đa bốn câu hỏi trước và các đoạn tài liệu truy xuất sẽ được gửi tới Gemini. Mỗi lượt có tối đa hai lần gọi model (soạn và kiểm); hạn mức và chi phí áp dụng theo project Gemini. Không gửi toàn bộ PDF hoặc toàn bộ corpus. Với ảnh học liệu, dịch vụ FastAPI kiểm tra JPEG/PNG, giải mã trong bộ nhớ, loại metadata, thu cạnh dài xuống tối đa 1024 px rồi gửi một ảnh đến Gemini. Model chỉ trả mã chủ đề hoặc yêu cầu làm rõ. Câu trả lời lấy từ bài đã đối chiếu trong corpus. Phần này cần gateway Spring chuyển tiếp multipart theo hợp đồng 9.1 và khóa Gemini ở server.
+Khi bật `grounded`, câu hỏi hiện tại, tối đa bốn câu hỏi trước và các đoạn tài liệu truy xuất sẽ được gửi tới Gemini. Mỗi lượt có tối đa hai lần gọi model (soạn và kiểm); hạn mức và chi phí áp dụng theo project Gemini. Không gửi toàn bộ PDF hoặc toàn bộ corpus. Với ảnh học liệu, dịch vụ FastAPI kiểm tra JPEG/PNG, giải mã trong bộ nhớ, loại metadata, thu cạnh dài xuống tối đa 1024 px rồi gửi một ảnh đến Gemini. Model chỉ trả mã chủ đề hoặc yêu cầu làm rõ. Câu trả lời lấy từ bài đã đối chiếu trong corpus. Phần này cần gateway Node.js chuyển tiếp multipart theo hợp đồng 9.1 và khóa Gemini ở server.
 
 Khi thành viên pull code: cài dependency như README rồi chạy stack. Cấu hình mẫu được theo dõi trên Git; API key và cấu hình local không được đồng bộ. Không có cấu hình thì mặc định `extractive`, vẫn tra cứu tài liệu được. Muốn bật Gemini trên từng máy phát triển, mỗi máy phải có cấu hình và khóa được cấp riêng. Nếu dùng server chung, chỉ server giữ khóa, app của các thành viên kết nối backend chung.
 
@@ -63,7 +65,7 @@ flutter run --dart-define=AI_CHAT_TIMEOUT_SECONDS=40
 
 Ngân sách sinh dùng chung cho lượt soạn và lượt kiểm. Gateway phải chờ lâu hơn ngân sách sinh; mobile phải chờ lâu hơn gateway. Các mốc là cấu hình, không phải kết quả đo trên phần cứng.
 
-Nếu chạy FastAPI riêng, khai báo `AI_GENERATION_MODE=grounded`, `AI_GENERATION_PROVIDER=gemini`, `AI_GEMINI_MODEL`, `GEMINI_API_KEY` và `AI_GENERATION_TIMEOUT_SECONDS=30` trong môi trường tiến trình. `.env.example` chỉ là mẫu, FastAPI không tự nạp file này. Đặt `AI_REQUEST_TIMEOUT_SECONDS=35` cho Spring. Không cần cài SDK model trong Flutter hoặc Ollama trên máy thành viên.
+Nếu chạy FastAPI riêng, khai báo `AI_GENERATION_MODE=grounded`, `AI_GENERATION_PROVIDER=gemini`, `AI_GEMINI_MODEL`, `GEMINI_API_KEY` và `AI_GENERATION_TIMEOUT_SECONDS=30` trong môi trường tiến trình. `.env.example` chỉ là mẫu, FastAPI không tự nạp file này. Đặt `AI_REQUEST_TIMEOUT_SECONDS=35` cho Node.js. Không cần cài SDK model trong Flutter hoặc Ollama trên máy thành viên.
 
 Để dùng adapter local tùy chọn, đặt `provider: "ollama"`, thêm `ollama_url` và tên `model` vào JSON. Khi chạy AI riêng, dùng `AI_GENERATION_PROVIDER=ollama`, `AI_OLLAMA_URL` và `AI_OLLAMA_MODEL`. Không tự tải model.
 

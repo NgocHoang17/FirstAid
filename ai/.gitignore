@@ -1,5 +1,5 @@
-data/index/
-data/raw/
-data/extracted/
-.pytest_cache/
-evaluation/results*.json
+/data/index/
+/data/raw/
+/data/extracted/
+/evaluation/results*.json
+/.pytest_cache/

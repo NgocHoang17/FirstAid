@@ -39,6 +39,9 @@ test('CLI migrates/seeds, boots the server and passes the existing PowerShell sm
       const result = await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/smoke/api.ps1', '-BaseUrl', base], options);
       assert.match(result.stdout, /PASS: auth\/CSRF/);
     }
-    assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 4);
+    assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 5);
+    const reset = await run(process.execPath, ['scripts/database/reset-admin-password.js', config.seedUsername], { ...options, env: { ...env, FIRSTAID_NEW_ADMIN_PASSWORD: 'runtime-reset-password-only' } });
+    assert.match(reset.stdout, /all existing sessions revoked/);
+    assert.equal((await pool.query('SELECT session_version FROM admin_users WHERE username=$1', [config.seedUsername])).rows[0].session_version, 2);
   } finally { server.kill(); await closed; }
 });

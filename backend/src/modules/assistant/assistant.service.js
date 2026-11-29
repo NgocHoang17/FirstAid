@@ -1,6 +1,7 @@
 const { checks: C, invalid, isObject, uuidPattern, Limiter, ApiFailure } = require('../../shared/api');
 const { transaction } = require('../../database/pool');
 const { publicFilter } = require('../../database/row-mappers');
+const { traceId } = require('../../shared/observability');
 const statuses = ['answered', 'clarification_needed', 'emergency_redirect', 'insufficient_evidence', 'out_of_scope', 'unavailable'];
 const keys = ['request_id', 'status', 'answer_blocks', 'citations', 'suggested_category_code', 'suggested_article_id', 'safety_message_code', 'clarification_question', 'corpus_version'];
 function clearCurrentIncident(message) {
@@ -32,7 +33,9 @@ async function validCitation(db, c, age) {
   if (s.media_type === 'PDF' ? !Number.isInteger(c.page_start) || !Number.isInteger(c.page_end) || c.page_start < 1 || c.page_end < c.page_start || c.page_end > s.page_count : c.page_start !== null || c.page_end !== null) return null;
   if (c.article_id != null) {
     if (!Number.isSafeInteger(c.article_revision) || !await validArticle(db, c.article_id, c.article_revision, age)) return null;
-    if (!(await db.query('SELECT 1 FROM article_references WHERE article_id=$1 AND source_id=$2', [c.article_id, c.source_id])).rowCount) return null;
+    if (!(await db.query(`SELECT 1 FROM article_references WHERE article_id=$1 AND source_id=$2
+      AND (($3::integer IS NULL AND page_start IS NULL AND page_end IS NULL)
+        OR (page_start <= $3 AND page_end >= $4))`, [c.article_id, c.source_id, c.page_start, c.page_end])).rowCount) return null;
   } else if (c.article_revision != null) return null;
   // Titles and identifiers are mapped from DB. Model-supplied URLs/extra fields are discarded.
   return { id: c.id, evidence_id: c.evidence_id, source_id: s.id, source_revision: s.revision, source_title: s.title,
@@ -85,7 +88,7 @@ class Assistant {
     if (!config.aiBaseUrl || !config.aiToken) return fallback(input.request_id, 'unavailable');
     let result;
     try {
-      const headers = { 'X-Internal-Token': config.aiToken };
+      const headers = { 'X-Internal-Token': config.aiToken, 'X-Trace-Id': traceId() };
       let body;
       if (image) {
         body = new FormData();

@@ -9,10 +9,10 @@ abstract interface class SnapshotStore {
 
 class SqliteSnapshotStore implements SnapshotStore {
   SqliteSnapshotStore({
-    DatabaseFactory? factory,
+    this.factory,
     this.path = 'firstaid_content.db',
-  }) : _factory = factory;
-  final DatabaseFactory? _factory;
+  });
+  final DatabaseFactory? factory;
   final String path;
   static final instance = SqliteSnapshotStore();
   Future<Database>? _opening;
@@ -29,7 +29,7 @@ class SqliteSnapshotStore implements SnapshotStore {
   }
 
   Future<Database> _open() async {
-    if (_factory == null &&
+    if (factory == null &&
         (kIsWeb ||
             !{
               TargetPlatform.android,
@@ -38,7 +38,7 @@ class SqliteSnapshotStore implements SnapshotStore {
             }.contains(defaultTargetPlatform))) {
       throw UnsupportedError('Persistent storage requires a mobile device.');
     }
-    return (_factory ?? databaseFactory).openDatabase(
+    return (factory ?? databaseFactory).openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: 2,

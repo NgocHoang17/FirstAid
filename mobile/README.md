@@ -134,3 +134,7 @@ flutter test integration_test/real_data_test.dart -d <ANDROID_DEVICE_ID> --dart-
 Thay `<ANDROID_DEVICE_ID>` bằng ID từ `flutter devices`. `10.0.2.2` dành cho Android emulator; điện thoại thật cần địa chỉ LAN của máy chạy backend. V1 cần `PUBLIC_REGION` của backend khớp `PILOT_REGION_CODE` (mặc định `VN-DN`). Không để Flutter tự chọn Windows cho bài kiểm thử Android: Windows cần Visual Studio C++ toolchain và bộ lưu SQLite hiện tại của app dành cho nền tảng mobile.
 
 Lưu ảnh xem trước và bộ kiểm giao diện cá nhân trong `.local/` ở thư mục gốc. Đặt ngoài `mobile/test/` để `flutter test` chỉ chạy bộ kiểm của dự án. Không đưa PDF gốc, ảnh hội thoại, secrets hoặc dữ liệu runtime vào Git.
+
+## Nguồn câu trả lời AI
+
+Trong câu trả lời AI, **Xem nguồn câu trả lời** hiển thị tài liệu, trang và phiên bản nguồn. App kiểm nguồn đang hoạt động, revision nguồn/bài, đối tượng và trang tham chiếu qua API public trước khi mở tài liệu gốc. Kiểm tra lại khi bấm mở liên kết; nguồn bị gỡ/đổi hoặc mạng lỗi sẽ không được mở như bằng chứng còn hiệu lực. Bài offline vẫn đọc được từ các tab nội dung.

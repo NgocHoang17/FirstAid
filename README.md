@@ -70,3 +70,9 @@ Khi chạy bằng launcher, AI kiểm ETag của snapshot mỗi 30 giây và c�
 ### Phối hợp backend và AI
 
 Đọc [bàn giao backend](docs/BACKEND_HANDOFF.md) khi nối gateway ảnh, snapshot v2 và migration. Đọc [cấu hình Gemini](ai/GROUNDED_GENERATION.md) khi kiểm model thật.
+
+### Quản trị và nguồn AI
+
+Admin có thư viện ảnh dùng lại/xóa ảnh chưa sử dụng, nhật ký thao tác, trạng thái AI và đổi mật khẩu. `.local/credentials.json` lưu mật khẩu khởi tạo; sau khi đổi trong Admin, dùng mật khẩu mới. Launcher giữ mật khẩu đã đổi khi khởi động lại.
+
+Mobile hiển thị nguồn/trang của câu trả lời và kiểm lại revision trước khi mở tài liệu. Xem [vận hành backend](backend/OPERATIONS.md) và [triển khai AI](ai/DEPLOYMENT.md).

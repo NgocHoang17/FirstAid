@@ -15,7 +15,9 @@
     "smoke:ai": "node scripts/smoke/ai-gateway.js",
     "fixture:ai": "node tests/fixtures/mock-ai-server.js",
     "test": "node --test tests/unit/*.test.js",
-    "test:integration": "node --test tests/integration/*.test.js"
+    "test:integration": "node --test tests/integration/*.test.js",
+    "admin:reset-password": "node scripts/database/reset-admin-password.js",
+    "test:system": "node --test tests/system/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -8,7 +8,7 @@ AI đa phương thức kết hợp RAG hỗ trợ học tập và tra cứu tài
 
 ## 2. Phạm vi
 
-- Mobile Flutter, web Admin, Spring Boot API, PostgreSQL và FastAPI RAG.
+- Mobile Flutter, web Admin, Node.js + Express API, PostgreSQL và FastAPI RAG.
 - 18 nhóm tình huống theo [07_CONTENT_CATALOG.md](07_CONTENT_CATALOG.md).
 - Đối tượng: người lớn và trẻ em. Không bao gồm nhũ nhi.
 - Bài chung khi cách xử trí giống nhau; bài riêng khi nguồn phân biệt đối tượng.
@@ -68,7 +68,7 @@ Khi ngoại tuyến, hỏi đáp hướng người dùng tới bài đã lưu. K
 
 ## 7. Kiến trúc và dữ liệu
 
-Flutter đọc SQLite và assets. Spring cung cấp API nội dung, Admin và gateway AI. FastAPI nhận yêu cầu nội bộ, xử lý văn bản/ảnh, truy xuất corpus và kiểm phản hồi.
+Flutter đọc SQLite và assets. Node.js cung cấp API nội dung, Admin và gateway AI. FastAPI nhận yêu cầu nội bộ, xử lý văn bản/ảnh, truy xuất corpus và kiểm phản hồi.
 
 Các thực thể nghiệp vụ: Category, Article, Step, Source, SourceReference và AdminUser. ChatRequest/ChatResponse là DTO; không có hồ sơ bệnh nhân hoặc bảng ảnh hội thoại mặc định.
 

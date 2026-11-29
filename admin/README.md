@@ -92,6 +92,12 @@ Mỗi bước có phần **Ảnh hướng dẫn**. Chọn tối đa 6 ảnh JPEG
 
 Ảnh tải qua API thật, lưu trong PostgreSQL. Người chưa đăng nhập chỉ xem được ảnh của bài đã xuất bản hợp lệ. Kho giữ ảnh chưa gắn bài để dùng lại. Bỏ ảnh khỏi một bước giữ nguyên các liên kết của bước khác.
 
+## Vận hành trong Admin
+
+Khi dùng backend thật, menu có **Thư viện ảnh**, **Nhật ký quản trị**, **Trạng thái hệ thống** và **Đổi mật khẩu**. Nhật ký có lọc và phân trang; trạng thái phân biệt AI trích tài liệu với mô hình sinh câu trả lời. Đổi mật khẩu thu hồi mọi phiên và yêu cầu đăng nhập lại. Nhập sai mật khẩu hiện tại giữ form để thử lại.
+
+Trong từng bước, **Chọn ảnh đã tải lên** dùng lại ảnh trong thư viện mà không tải bản sao. Điền mô tả phù hợp cho lần sử dụng mới. Thư viện chỉ cho xóa ảnh chưa được bài nào tham chiếu, gồm cả bản nháp; máy chủ kiểm tra lại lúc xóa. Các menu vận hành không hiện trong demo chỉ dùng bộ nhớ.
+
 ## Kiểm tra và build
 
 ```powershell

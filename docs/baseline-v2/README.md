@@ -13,7 +13,7 @@ Phạm vi không bao gồm quy trình duyệt nhiều cấp, nhật ký nạn nh
 | [01_SYSTEM_SPEC.md](01_SYSTEM_SPEC.md) | Đặc tả chung về sản phẩm, phạm vi, tác nhân, chức năng, luồng và kiến trúc |
 | [02_FIGMA_DESIGN_BRIEF.md](02_FIGMA_DESIGN_BRIEF.md) | Brief thiết kế mobile và admin, danh sách màn hình, component, trạng thái và prototype |
 | [03_FRONTEND_GUIDE.md](03_FRONTEND_GUIDE.md) | Hướng dẫn Flutter mobile và web admin, dữ liệu, điều hướng, tích hợp và thứ tự triển khai |
-| [04_BACKEND_GUIDE.md](04_BACKEND_GUIDE.md) | Spring Boot, database, xác thực Admin, CRUD, cập nhật dữ liệu và gateway AI |
+| [04_BACKEND_GUIDE.md](04_BACKEND_GUIDE.md) | Node.js + Express, database, xác thực Admin, CRUD, cập nhật dữ liệu và gateway AI |
 | [05_AI_RAG_GUIDE.md](05_AI_RAG_GUIDE.md) | Chuẩn bị corpus, RAG, policy, citation, FastAPI và đánh giá |
 | [06_SHARED_CONTRACTS.md](06_SHARED_CONTRACTS.md) | Nguồn thống nhất cho ID, enum, JSON, API và giao tiếp giữa các phần |
 | [07_CONTENT_CATALOG.md](07_CONTENT_CATALOG.md) | 18 nhóm tình huống, cấu trúc bài, biến thể đối tượng, nguồn và checklist dữ liệu |
@@ -35,7 +35,7 @@ Nếu chỉ gửi một tài liệu cho một agent, gửi kèm 01 và 06. Các 
 
 Phạm vi sản phẩm lấy từ 01. Payload và endpoint lấy từ 06. Dữ liệu bài và danh mục lấy từ 07. Thay đổi các hợp đồng này phải cập nhật tài liệu chuyên trách và test liên quan trong cùng tác vụ. Nếu tài liệu xung đột, ghi rõ xung đột trước khi sửa; không âm thầm chọn một bản theo ý agent.
 
-Các lựa chọn kỹ thuật mặc định trong gói: Flutter mobile; Spring Boot; PostgreSQL; FastAPI cho RAG; React + TypeScript cho admin nếu repository chưa có lựa chọn khác; SQLite local. Đây là baseline triển khai mới, không khẳng định các thư viện đã tồn tại trong dự án. Không tự thay stack đang có; nếu repo khác baseline, báo khác biệt và đề xuất cách giữ tương thích.
+Các lựa chọn kỹ thuật mặc định trong gói: Flutter mobile; Node.js + Express; PostgreSQL; FastAPI cho RAG; React + TypeScript cho admin nếu repository chưa có lựa chọn khác; SQLite local. Đây là baseline triển khai mới, không khẳng định các thư viện đã tồn tại trong dự án. Không tự thay stack đang có; nếu repo khác baseline, báo khác biệt và đề xuất cách giữ tương thích.
 
 Những thông tin thực sự chưa biết dùng nhãn `[TODO / NEED DECISION]`, chủ yếu gồm quyền tái sử dụng tài liệu/hình và hạ tầng triển khai. Nhãn này không phải lý do để dừng toàn bộ công việc: dùng mock đúng schema cho phần độc lập, không dùng mock y khoa như dữ liệu thật.
 

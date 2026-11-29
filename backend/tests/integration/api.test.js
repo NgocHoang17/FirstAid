@@ -145,7 +145,8 @@ test('existing clients retain auth, CRUD, publication, media and snapshot behavi
     assert.equal(adult.data.items.every(a => ['ADULT', 'ALL'].includes(a.age_group)), true);
     assert.equal((await req('/articles?age_group=INFANT')).status, 400);
     assert.equal((await req('/articles/not-a-uuid')).status, 400);
-    assert.equal((await write('/admin/auth/logout', {})).status, 204);
+    // React Admin sends an empty POST with CSRF and no Content-Type.
+    assert.equal((await write('/admin/auth/logout', undefined)).status, 204);
     assert.equal((await req('/admin/auth/me', { admin: true })).status, 401);
   });
 });

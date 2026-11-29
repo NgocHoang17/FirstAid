@@ -17,19 +17,21 @@ backend/
 │   │   ├── auth/                # Đăng nhập, session và CSRF
 │   │   ├── catalog/             # Danh mục và nguồn tham khảo
 │   │   ├── articles/            # Bài viết, bước và xuất bản
-│   │   ├── media/               # Upload, chuẩn hóa và đọc ảnh
+│   │   ├── audit/               # Nhật ký thao tác Admin
+│   │   ├── operations/          # Health, diagnostics và OpenAPI
+│   │   ├── media/               # Thư viện, upload, đọc và xóa ảnh
 │   │   ├── snapshot/            # Snapshot offline v1/v2
 │   │   └── assistant/           # Gateway AI văn bản/ảnh
 │   └── shared/                  # Envelope, validation, lỗi và query parameters
 ├── db/
-│   ├── migrations/              # SQL có phiên bản; giữ nguyên checksum
-│   └── seeds/                   # SQL nhập nháp tùy chọn, không tự thực thi
+│   └── migrations/              # SQL có phiên bản; giữ nguyên checksum
 ├── scripts/
 │   ├── database/                # CLI migrate và seed
 │   └── smoke/                   # Kiểm API và gateway AI
 ├── tests/
 │   ├── unit/
 │   ├── integration/
+│   ├── system/                  # Node + FastAPI thật
 │   ├── helpers/
 │   └── fixtures/                # HTTP server AI giả lập
 ├── .env.example
@@ -67,7 +69,7 @@ Kiểm nhanh: `http://127.0.0.1:8080/api/v1/categories`. Phát triển với t�
 - Mobile: giữ URL debug `http://10.0.2.2:8080/api/v1` trên Android emulator. V1 mặc định dùng `PUBLIC_REGION=VN-DN`, khớp cấu hình mobile. Release dùng API HTTPS theo môi trường.
 - FastAPI: chạy theo [README AI](../ai/README.md), đặt cùng `AI_INTERNAL_TOKEN` ở cả hai tiến trình. `AI_BASE_URL` là địa chỉ nội bộ. Gemini key chỉ thuộc tiến trình AI. Có thể đặt `AI_PUBLIC_SNAPSHOT_URL=http://127.0.0.1:8080/api/v1/offline-snapshot?schema_version=2` cho AI đồng bộ corpus.
 
-Launcher ở gốc `tools/start-local.ps1` chạy backend Node.js, FastAPI và Admin. Nếu có `backend/.env`, launcher dùng PostgreSQL đó và chỉ seed khi chưa có bài; thêm `-PortableDatabase` để dùng database riêng. Thêm `-SkipAi` khi chỉ cần backend/Admin. Token AI và session secret local được duy trì trong `.local/credentials.json`; không sửa `.env`. Đọc [README gốc](../README.md#phát-triển-local).
+Launcher Windows `tools/start-local.ps1` đã dùng Node.js, tự cài dependency từ lockfile, migrate/seed và khởi động PostgreSQL, API, AI cùng Admin. Cách chạy đầy đủ ở [README gốc](../README.md).
 
 ## Nâng cấp database từ Spring
 
@@ -75,7 +77,7 @@ Launcher ở gốc `tools/start-local.ps1` chạy backend Node.js, FastAPI và A
 2. Trỏ biến database của Node.js tới database đó. Cấu hình cũ `DB_URL=jdbc:postgresql://...`, `DB_USER`, `DB_PASSWORD` vẫn được nhận; `DATABASE_URL` ưu tiên hơn `DB_URL`.
 3. Đặt `SESSION_SECRET` và chạy `npm.cmd run migrate`, sau đó `npm.cmd start`. Không chạy lại SQL V1 thủ công.
 
-Các file V1–V3 ở [db/migrations](db/migrations) được di chuyển nguyên nội dung từ Flyway. Runner khóa migration bằng PostgreSQL advisory lock, kiểm checksum Flyway rồi ghi nhận vào `node_schema_history`; không chạy lại migration đã được xác nhận. Database mới được áp dụng V1–V4 trong giao dịch. V4 chỉ thêm bảng session Node.js. Không xóa bảng/dữ liệu legacy `facilities`. Khi checksum sai, lịch sử có migration lỗi hoặc database có bảng mà thiếu lịch sử, runner dừng để xử lý đúng dữ liệu.
+Các file V1–V3 ở [db/migrations](db/migrations) được di chuyển nguyên nội dung từ Flyway. Runner khóa migration bằng PostgreSQL advisory lock, kiểm checksum Flyway rồi ghi nhận vào `node_schema_history`; không chạy lại migration đã được xác nhận. Database mới được áp dụng V1–V5 trong giao dịch. V4 thêm session Node.js; V5 thêm session version, audit và giới hạn FA01–FA18. Không xóa bảng/dữ liệu legacy `facilities`. Khi checksum sai, lịch sử có migration lỗi hoặc database có bảng mà thiếu lịch sử, runner dừng để xử lý đúng dữ liệu.
 
 Tài khoản/mật khẩu bcrypt cũ vẫn dùng được. Session Spring cũ không được nhập sang Node.js; Admin đăng nhập lại. Các lần khởi động Node tiếp theo dùng session lưu PostgreSQL và cùng `SESSION_SECRET`. Không chạy đồng thời hai runtime để ghi chung database trong đợt chuyển.
 
@@ -84,7 +86,6 @@ Tài khoản/mật khẩu bcrypt cũ vẫn dùng được. Session Spring cũ kh
 - Envelope `{data,meta.trace_id}` và `{error:{code,message,field_errors},meta.trace_id}`, UUID, snake_case, mã lỗi và phân trang Admin theo [hợp đồng chung](../docs/baseline-v2/06_SHARED_CONTRACTS.md).
 - Admin đăng nhập bằng session cookie HttpOnly, CSRF `X-CSRF-TOKEN`, không dùng JWT. Lấy token qua `GET /admin/auth/csrf` trước login và lấy lại sau login. Session ID/token đổi khi login, logout hủy session. HTTPS cần `SESSION_COOKIE_SECURE=true`; khi qua proxy, đặt đúng `TRUST_PROXY_HOPS`.
 - CRUD categories/sources/articles; nested steps/references lưu nguyên tử; `expected_revision` ngăn ghi đè; sửa bài public đưa về DRAFT, bỏ xác nhận và tăng revision. Publish kiểm trường bắt buộc, nguồn/trang, category active và content_checked. Không xóa/gỡ category hay source đang được bài public dùng. Metadata nguồn ảnh hưởng provenance làm tăng source revision.
-- Mã danh mục ghi qua API giới hạn FA01–FA18 để mobile nhận được snapshot. Danh sách Admin categories/sources nhận `q`, tìm không dấu theo tên/mã/đơn vị và tính tổng/phân trang sau lọc.
 - Public chỉ đọc bài PUBLISHED, đã kiểm và category/sources active. Ảnh bước tối đa 6/bước; URL do server tạo. Upload JPEG/PNG tối đa 5 MiB/16 MP, giải mã và bỏ metadata; media chỉ công khai khi gắn bài public. Gỡ bài chặn đọc ảnh công khai ngay request tiếp theo.
 - `GET /offline-snapshot?region_code=VN-DN` giữ v1 và `facilities: []`. `?schema_version=2` trả v2 không cần vùng; v1/v2 có ETag riêng. Snapshot đọc trong giao dịch REPEATABLE READ, không cắt âm thầm dữ liệu vượt giới hạn.
 - `/assistant/query` nhận JSON; `/assistant/query-with-image` nhận đúng part `request` (JSON) và `image`. Gateway chuyển request_id/token tới AI, kiểm lại citation/source/article/age/revision bằng database, thay title nguồn bằng metadata và trả fallback khi upstream lỗi. Ảnh chỉ ở RAM trong vòng đời request, không ghi chat/ảnh lên disk hoặc log. Timeout ảnh tối đa 35 giây; timeout văn bản cấu hình 5–100 giây.
@@ -113,3 +114,9 @@ npm.cmd run smoke:api -- -BaseUrl http://127.0.0.1:8080/api/v1
 ```
 
 `npm.cmd run fixture:ai` chạy HTTP server giả lập ở `tests/fixtures/mock-ai-server.js` trên cổng 18081. Trỏ backend thử tới fixture bằng `AI_BASE_URL=http://127.0.0.1:18081` và `AI_INTERNAL_TOKEN=LocalInternalTestToken`, rồi chạy `npm.cmd run smoke:ai`. Gateway smoke mặc định gọi backend cổng 18080; dùng `TEST_API_URL` để đổi URL đầy đủ `/api/v1/assistant/query` khi cần. Tắt fixture AI trước khi nối dịch vụ thật.
+
+## Vận hành và API bổ sung
+
+Xem [OPERATIONS.md](OPERATIONS.md) để dùng health/readiness, trace log, đổi/reset mật khẩu, thư viện media, audit, backup/restore và test xuyên dịch vụ. OpenAPI 3.1 được phục vụ tại `/api/v1/openapi.json`. Chức năng mới nằm ở API/CLI backend; giao diện Admin hiện có được giữ nguyên.
+
+Kết quả chạy thực tế và giới hạn đã kiểm: [VERIFICATION.md](VERIFICATION.md).

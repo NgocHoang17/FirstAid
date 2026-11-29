@@ -1,4 +1,4 @@
-const { randomUUID } = require('node:crypto');
+const { traceId } = require('./observability');
 
 class ApiFailure extends Error {
   constructor(status, code, message, fields = []) {
@@ -11,7 +11,7 @@ const notFound = () => new ApiFailure(404, 'NOT_FOUND', 'Không tìm thấy dữ
 const inUse = () => new ApiFailure(409, 'RESOURCE_IN_USE', 'Dữ liệu đang được tham chiếu');
 const conflict = () => new ApiFailure(409, 'CONTENT_CONFLICT', 'Bài đã được sửa ở nơi khác');
 const unavailable = () => new ApiFailure(503, 'SERVICE_UNAVAILABLE', 'Dịch vụ tạm thời không sẵn sàng');
-const ok = data => ({ data, meta: { trace_id: randomUUID() } });
+const ok = data => ({ data, meta: { trace_id: traceId() } });
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const checks = {
@@ -74,7 +74,8 @@ function errorHandler(err, req, res, next) {
     else failure = unavailable();
   }
   if (failure.status === 429) res.set('Retry-After', '60');
-  res.status(failure.status).json({ error: { code: failure.code, message: failure.message, field_errors: failure.fields }, meta: { trace_id: randomUUID() } });
+  res.locals.errorCode = failure.code;
+  res.status(failure.status).json({ error: { code: failure.code, message: failure.message, field_errors: failure.fields }, meta: { trace_id: traceId() } });
 }
 
 // Bounded, process-local quota, as in the previous backend. No raw messages are stored.

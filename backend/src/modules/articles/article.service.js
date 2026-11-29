@@ -85,7 +85,7 @@ class Articles {
       const images = [], mediaIds = new Set();
       for (const picture of (s.images == null ? [] : C.objects(s, 'images', 6))) {
         const mediaId = C.uuid(picture, 'media_id');
-        if (mediaIds.has(mediaId) || !(await this.db.query('SELECT 1 FROM media_assets WHERE id=$1', [mediaId])).rowCount) throw invalid('images', 'Ảnh không tồn tại hoặc bị trùng');
+        if (mediaIds.has(mediaId) || !(await this.db.query('SELECT id FROM media_assets WHERE id=$1 FOR KEY SHARE', [mediaId])).rowCount) throw invalid('images', 'Ảnh không tồn tại hoặc bị trùng');
         mediaIds.add(mediaId);
         images.push({ media_id: mediaId, url: '/api/v1/media/' + mediaId, alt_text: C.text(picture, 'alt_text', 1000, true), caption: C.text(picture, 'caption', 1000) || '' });
       }

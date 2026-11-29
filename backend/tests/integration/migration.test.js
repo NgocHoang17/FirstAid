@@ -6,11 +6,27 @@ const { database } = require('../helpers/integration');
 const { migrate, flywayChecksum } = require('../../src/database/migrate');
 const { bootstrap } = require('../../src/database/bootstrap');
 const { seed } = require('../../src/database/seed');
+const { createHash, randomUUID } = require('node:crypto');
+test('V5 rejects incompatible legacy categories without deleting content or partially migrating', async t => {
+  const { pool } = await database(t, false);
+  await pool.query('CREATE TABLE node_schema_history(version integer PRIMARY KEY,script text NOT NULL,checksum text NOT NULL)');
+  for (const file of ['V1__schema.sql', 'V2__reference_metadata.sql', 'V3__step_media.sql', 'V4__node_sessions.sql']) {
+    const sql = await readFile(path.resolve(__dirname, '../../db/migrations', file), 'utf8');
+    await pool.query(sql);
+    await pool.query('INSERT INTO node_schema_history VALUES($1,$2,$3)', [Number(file.match(/\d+/)[0]), file, createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex')]);
+  }
+  const id = randomUUID();
+  await pool.query("INSERT INTO categories(id,code,name,group_code,sort_order) VALUES($1,'FA99','preserve me','OTHER',99)", [id]);
+  await assert.rejects(migrate(pool), { code: '23514' });
+  assert.equal((await pool.query('SELECT name FROM categories WHERE id=$1', [id])).rows[0].name, 'preserve me');
+  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 4);
+  assert.equal((await pool.query("SELECT to_regclass('admin_audit_log') AS name")).rows[0].name, null);
+});
 test('migrations initialize a fresh database and are idempotent', async t => {
   const { pool, config } = await database(t);
-  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 4);
+  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 5);
   await migrate(pool);
-  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 4);
+  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 5);
   const hash = (await pool.query('SELECT password_hash FROM admin_users')).rows[0].password_hash;
   await bootstrap(pool, { ...config, seedPassword: 'different-password-only' });
   assert.equal((await pool.query('SELECT password_hash FROM admin_users')).rows[0].password_hash, hash);
@@ -37,7 +53,7 @@ test('adopts verified Flyway V1–V3 without rebuilding or losing domain data', 
   assert.equal((await pool.query('SELECT count(*) FROM media_assets')).rows[0].count, 1);
   assert.equal((await pool.query('SELECT data_version FROM public_data_state')).rows[0].data_version, version);
   assert.equal((await pool.query('SELECT count(*) FROM admin_sessions')).rows[0].count, 0);
-  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 4);
+  assert.equal((await pool.query('SELECT count(*) FROM node_schema_history')).rows[0].count, 5);
 });
 test('fails closed on changed migration checksums and untracked databases', async t => {
   const { pool } = await database(t);

@@ -30,6 +30,13 @@ export type Entity = Entities[Resource];
 export interface Admin { id: string; username: string; role: 'ADMIN' }
 export interface Page<T> { items: T[]; page: number; page_size: number; total: number }
 export interface FieldError { field: string; message: string }
+export interface MediaAsset { id: string; url: string; mime_type: string; width: number; height: number; size_bytes: number; created_at: string; in_use: boolean }
+export type MediaUsage = 'all' | 'used' | 'unused';
+export interface AuditEntry { id: string; actor_name: string; action: string; resource_type: string; resource_id: string | null; trace_id: string | null; created_at: string }
+export interface SystemStatus {
+  database: { status: string };
+  ai: { status: string; mode?: 'extractive' | 'grounded'; document_count?: number; snapshot_sync?: { status: string }; generation_configured?: string };
+}
 export const ageLabels: Record<AgeGroup, string> = { ALL: 'Người lớn & trẻ em', ADULT: 'Người lớn', CHILD: 'Trẻ em' };
 export const resourceLabels: Record<Resource, string> = { articles: 'Bài sơ cứu', categories: 'Danh mục', sources: 'Nguồn tài liệu' };
 export const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
