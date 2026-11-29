@@ -11,15 +11,15 @@ async function ask(message) {
 }
 
 async function main() {
-const valid = await ask('valid');
-const stale = await ask('stale');
-const emergency = await ask('emergency');
-if (valid.status !== 'answered' || valid.citations[0]?.source_title !== 'CẨM NANG SƠ CẤP CỨU')
-  throw new Error('Valid citation was not mapped from DB');
-if (stale.status !== 'insufficient_evidence' || stale.answer_blocks.length !== 0)
-  throw new Error('Stale source revision was not rejected');
-if (emergency.status !== 'emergency_redirect' || emergency.safety_message_code !== 'CONTACT_HELP')
-  throw new Error('Emergency status contract failed');
-console.log('PASS: answered citation mapping, stale citation rejection, emergency redirect');
+  const valid = await ask('valid');
+  const stale = await ask('stale');
+  const emergency = await ask('emergency');
+  if (valid.status !== 'answered' || valid.citations[0]?.source_title !== 'CẨM NANG SƠ CẤP CỨU')
+    throw new Error('Valid citation was not mapped from DB');
+  if (stale.status !== 'insufficient_evidence' || stale.answer_blocks.length !== 0)
+    throw new Error('Stale source revision was not rejected');
+  if (emergency.status !== 'emergency_redirect' || emergency.safety_message_code !== 'CONTACT_HELP')
+    throw new Error('Emergency status contract failed');
+  console.log('PASS: answered citation mapping, stale citation rejection, emergency redirect');
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

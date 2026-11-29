@@ -37,8 +37,11 @@ test('text and image gateways validate provenance, age, multipart and upstream f
     if (input.message === 'stale-source') c.source_revision++;
     if (input.message === 'invalid-page') c.page_end = 100000;
     if (input.message === 'missing-source') c.source_id = randomUUID();
-    if (input.message === 'wrong-article-age' || input.message === 'stale-article' || input.message === 'valid-adult') {
+    if (['wrong-article-age', 'stale-article', 'valid-adult', 'wrong-article-pages'].includes(input.message)) {
       c.article_id = adult.id; c.article_revision = adult.content_revision + (input.message === 'stale-article' ? 1 : 0);
+      const reference = adult.references.find(r => r.source_id === source.id);
+      c.page_start = reference.page_start; c.page_end = reference.page_end;
+      if (input.message === 'wrong-article-pages') c.page_start = c.page_end = reference.page_start > 1 ? 1 : source.page_count;
     }
     if (input.message === 'unpublished') { c.article_id = f.draftId; c.article_revision = 1; }
     if (input.message === 'duplicate') base.citations.push({ ...c });
@@ -72,6 +75,7 @@ test('text and image gateways validate provenance, age, multipart and upstream f
     assert.equal((await ask('wrong-article-age')).data.status, 'insufficient_evidence');
     assert.equal((await ask('valid-adult', 'ADULT')).data.status, 'answered');
     assert.equal((await ask('stale-article', 'ADULT')).data.status, 'insufficient_evidence');
+    assert.equal((await ask('wrong-article-pages', 'ADULT')).data.status, 'insufficient_evidence');
     const suggestion = await ask('suggestions', 'CHILD');
     assert.equal(suggestion.data.suggested_article_id, null); assert.equal(suggestion.data.suggested_category_code, null);
     await f.login();

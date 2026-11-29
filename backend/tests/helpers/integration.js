@@ -33,7 +33,7 @@ async function fixture(t, options = {}) {
   const library = JSON.parse(await readFile(path.join(contentRoot, 'reference_library.json'), 'utf8'));
   const snapshot = JSON.parse(await readFile(path.join(contentRoot, 'offline_snapshot.json'), 'utf8'));
   await seed(pool, config, library, snapshot);
-  const app = createApp(pool, config, options);
+  const app = createApp(pool, config, { logger: () => {}, ...options });
   const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(async () => { app.locals.sessionStore.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
   const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';

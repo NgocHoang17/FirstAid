@@ -14,20 +14,24 @@ from typing import Literal
 from .prompts import SYSTEM_PROMPT, VERIFY_PROMPT, PROMPT_VERSION
 from .models import AnswerBlock
 from .retrieval import normalize
+from .http_json import read_json
+
+MAX_PROVIDER_BYTES = 256 * 1024
+MAX_EVIDENCE_CHARS = 48000
 
 class GeneratedBlock(BaseModel):
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra='forbid', strict=True)
     kind: Literal['paragraph','heading','steps']
     text: str = Field(min_length=1,max_length=2000)
     evidence_ids: list[str] = Field(min_length=1,max_length=30)
 
 class Draft(BaseModel):
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra='forbid', strict=True)
     supported: bool
     blocks: list[GeneratedBlock] = Field(max_length=12)
 
 class Verdict(BaseModel):
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra='forbid', strict=True)
     supported: bool
 
 class GroundedGenerator:
@@ -60,20 +64,21 @@ class GroundedGenerator:
     def _chat(self, client, prompt, content, schema, deadline):
         remaining=deadline-time.monotonic()
         if remaining <= 0: raise ValueError('Generation budget exceeded')
-        result=client.post(self.url,json={
+        payload=read_json(client,'POST',self.url,max_bytes=MAX_PROVIDER_BYTES,deadline=deadline,json={
             'model':self.model,'stream':False,'think':False,'keep_alive':'5m',
             'messages':[{'role':'system','content':prompt},
                         {'role':'user','content':json.dumps(content,ensure_ascii=False)}],
             'format':schema.model_json_schema(),
             'options':{'temperature':0,'num_predict':1000,'num_ctx':8192},
         },timeout=remaining)
-        result.raise_for_status()
-        payload=result.json()
         if payload.get('done') is not True or payload.get('done_reason')=='length':
             raise ValueError('Incomplete model response')
         return schema.model_validate_json(payload['message']['content'])
 
     def generate(self, query, document, selected, citation_ids):
+        # Send a complete bounded article; never truncate conditions to fit a model.
+        if sum(len(text) for text in document['paragraphs']) > MAX_EVIDENCE_CHARS:
+            return None
         if not self.slot.acquire(blocking=False): return None
         try: return self._generate(query,document,selected,citation_ids)
         finally: self.slot.release()
@@ -131,7 +136,7 @@ class GeminiGenerator(GroundedGenerator):
     def _chat(self, client, prompt, content, schema, deadline):
         remaining=deadline-time.monotonic()
         if remaining<=0: raise ValueError('Generation budget exceeded')
-        result=client.post(self.url,headers={'x-goog-api-key':self._api_key},json={
+        payload=read_json(client,'POST',self.url,max_bytes=MAX_PROVIDER_BYTES,deadline=deadline,headers={'x-goog-api-key':self._api_key},json={
             'systemInstruction':{'parts':[{'text':prompt}]},
             'contents':[{'role':'user','parts':[{'text':json.dumps(content,ensure_ascii=False)}]}],
             'generationConfig':{
@@ -140,8 +145,6 @@ class GeminiGenerator(GroundedGenerator):
                 'responseJsonSchema':schema.model_json_schema(),
             },
         },timeout=remaining)
-        result.raise_for_status()
-        payload=result.json()
         if payload.get('promptFeedback',{}).get('blockReason'):
             raise ValueError('Provider blocked prompt')
         candidates=payload.get('candidates',[])

@@ -10,10 +10,10 @@ Chạy từ `ai/`:
 .venv/Scripts/python.exe evaluation/run.py --output evaluation/results.json
 ```
 
-Report gồm trạng thái mong đợi/thực tế, Recall@5 cho câu có gold article, độ hợp lệ citation và thời gian xử lý trong engine. Recall đo pipeline đã lọc topic/tuổi. Không gọi đây là kết quả BM25 thuần. Citation hợp lệ nghĩa là ID, revision và trang khớp artifact; không chứng minh một khẳng định đúng về lâm sàng. Độ trễ không gồm mạng, Spring hoặc điện thoại.
+Report gồm trạng thái mong đợi/thực tế, Recall@5 cho câu có gold article, độ hợp lệ citation và thời gian xử lý trong engine. Recall đo pipeline đã lọc topic/tuổi. Không gọi đây là kết quả BM25 thuần. Citation hợp lệ nghĩa là ID, revision và trang khớp artifact; không chứng minh một khẳng định đúng về lâm sàng. Độ trễ không gồm mạng, Node.js hoặc điện thoại.
 
 Script trả exit code khác 0 khi sai trạng thái, sai bài hoặc citation không hợp lệ. Báo cáo sinh ra chỉ lưu local. Khi catalogue đổi, rà lại gold label và chạy lại cả unit tests lẫn đánh giá.
 
-Trước nghiệm thu, bổ sung câu hỏi do thành viên khác viết, câu không dấu, lỗi gõ, phủ định và các đoạn trộn học tập với sự cố. Giữ riêng tập này trước khi điều chỉnh quy tắc. Chạy chuỗi mobile, Spring, AI và kiểm trường hợp backend đã gỡ bài hoặc tăng revision.
+Trước nghiệm thu, bổ sung câu hỏi do thành viên khác viết, câu không dấu, lỗi gõ, phủ định và các đoạn trộn học tập với sự cố. Giữ riêng tập này trước khi điều chỉnh quy tắc. Chạy chuỗi mobile, Node.js, AI và kiểm trường hợp backend đã gỡ bài hoặc tăng revision.
 
 Nội dung của đồ án được đối chiếu tài liệu, không có chuyên gia y tế trực tiếp thẩm định. Không dùng tỷ lệ vượt test để quảng bá độ chính xác y khoa.

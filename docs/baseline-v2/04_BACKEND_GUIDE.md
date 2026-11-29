@@ -2,7 +2,7 @@
 
 ## 1. Trách nhiệm
 
-Spring cung cấp API nội dung học tập, nguồn, Admin, snapshot và gateway AI. PostgreSQL lưu Category, Article, Step, Source, SourceReference, MediaAsset và AdminUser. Không có chức năng danh bạ hoặc dữ liệu định vị trong mô hình sản phẩm.
+Node.js cung cấp API nội dung học tập, nguồn, Admin, snapshot và gateway AI. PostgreSQL lưu Category, Article, Step, Source, SourceReference, MediaAsset và AdminUser. Không có chức năng danh bạ hoặc dữ liệu định vị trong mô hình sản phẩm.
 
 ## 2. Nội dung và quản trị
 
@@ -24,7 +24,7 @@ FastAPI chỉ truy cập nội bộ. Token và provider secret nằm ở server.
 
 ## 5. Migration và cấu hình
 
-Thêm migration Flyway tiến về trước. Giữ checksum của migration đã áp dụng. Kiểm trên database mới và bản sao database cần nâng cấp. Dùng [bàn giao backend](../BACKEND_HANDOFF.md) để nhận việc và [README backend](../../backend/README.md) để cấu hình môi trường.
+Thêm migration SQL Vn tiến về trước trong `backend/db/migrations`; runner Node dùng `node_schema_history` và kiểm/adopt checksum Flyway V1–V3 từ hệ thống cũ. Giữ checksum migration đã áp dụng. Kiểm trên database mới và bản sao database cần nâng cấp. Dùng [bàn giao backend](../BACKEND_HANDOFF.md) và [README backend](../../backend/README.md) để cấu hình môi trường.
 
 ## 6. Kiểm thử
 

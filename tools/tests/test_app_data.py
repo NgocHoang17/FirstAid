@@ -23,7 +23,7 @@ def test_shipped_snapshot_matches_reviewed_sources():
 
 @pytest.fixture
 def database():
-    dsn = os.getenv('FIRSTAID_TEST_DATABASE_DSN')
+    dsn = os.getenv('FIRSTAID_TEST_DATABASE_DSN') or os.getenv('TEST_DATABASE_URL')
     if not dsn:
         pytest.skip('Set FIRSTAID_TEST_DATABASE_DSN to a local PostgreSQL instance')
     name = 'firstaid_import_test_' + uuid4().hex
@@ -34,8 +34,8 @@ def database():
     try:
         with psycopg.connect(test_dsn) as connection:
             migrations = ROOT / 'backend/db/migrations'
-            connection.execute((migrations / 'V1__schema.sql').read_text(encoding='utf-8'))
-            connection.execute((migrations / 'V2__reference_metadata.sql').read_text(encoding='utf-8'))
+            for migration in sorted(migrations.glob('V*__*.sql'), key=lambda p: int(p.name.split('__')[0][1:])):
+                connection.execute(migration.read_text(encoding='utf-8'))
         yield test_dsn
     finally:
         with psycopg.connect(dsn, autocommit=True) as admin:

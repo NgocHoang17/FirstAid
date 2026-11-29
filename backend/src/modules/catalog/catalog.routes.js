@@ -1,6 +1,7 @@
 const { Catalog } = require('./catalog.service');
 const { checks: C, ok } = require('../../shared/api');
 const { pageParams, bounded, searchCatalog } = require('../../shared/query-params');
+const { audit } = require('../audit/audit');
 
 function registerCatalogRoutes(api, admin, { read, write }) {
   for (const [resource, single, save, remove] of [
@@ -13,9 +14,19 @@ function registerCatalogRoutes(api, admin, { read, write }) {
       res.json(ok({ items: all.slice((page - 1) * size, page * size), page, page_size: size, total: all.length }));
     });
     admin.get('/' + resource + '/:id', async (req, res) => res.json(ok(await read(db => new Catalog(db)[single](C.uuid(req.params, 'id'))))));
-    admin.post('/' + resource, async (req, res) => res.status(201).json(ok(await write(db => new Catalog(db)[save](null, req.body)))));
-    admin.put('/' + resource + '/:id', async (req, res) => res.json(ok(await write(db => new Catalog(db)[save](C.uuid(req.params, 'id'), req.body)))));
-    admin.delete('/' + resource + '/:id', async (req, res) => { await write(db => new Catalog(db)[remove](C.uuid(req.params, 'id'))); res.status(204).end(); });
+    for (const method of ['post', 'put']) admin[method]('/' + resource + (method === 'put' ? '/:id' : ''), async (req, res) => {
+      const data = await write(async db => {
+        const result = await new Catalog(db)[save](method === 'put' ? C.uuid(req.params, 'id') : null, req.body);
+        await audit(db, req.admin, method === 'put' ? 'update' : 'create', resource, result.id);
+        return result;
+      });
+      res.status(method === 'post' ? 201 : 200).json(ok(data));
+    });
+    admin.delete('/' + resource + '/:id', async (req, res) => {
+      const id = C.uuid(req.params, 'id');
+      await write(async db => { await new Catalog(db)[remove](id); await audit(db, req.admin, 'delete', resource, id); });
+      res.status(204).end();
+    });
   }
   api.get('/categories', async (req, res) => res.json(ok(bounded(await read(db => new Catalog(db).categories(false)), 30))));
   api.get('/sources', async (req, res) => res.json(ok(bounded(await read(db => new Catalog(db).sources(false)), 100))));

@@ -86,10 +86,13 @@ def wait_http(url, *, headers=None, process=None):
     raise RuntimeError(f'Service did not become ready at {url}. Check logs in {LOCAL}')
 
 
-def postgres_tools():
-    configured = os.environ.get('FIRSTAID_PG_BIN')
+def postgres_tools(config):
+    configured = os.environ.get('FIRSTAID_PG_BIN') or config.get('postgres_bin')
     if configured:
-        return Path(configured)
+        binary = Path(configured).resolve()
+        if not all((binary / name).exists() for name in ['pg_ctl.exe', 'initdb.exe']):
+            raise RuntimeError('Set FIRSTAID_PG_BIN to the PostgreSQL bin directory used by this local database.')
+        return binary
     installed = sorted(Path('C:/Program Files/PostgreSQL').glob('*/bin/pg_ctl.exe'), reverse=True)
     if installed:
         return installed[0].parent
@@ -197,10 +200,14 @@ def verify(config, seed, *, compare_seed=True, check_ai=True, region='VN-DN'):
                             headers={'If-None-Match': snapshot_response.headers['etag']})
         assert cached.status_code == 304
         csrf = client.get('/admin/auth/csrf').json()['data']
-        login = client.post('/admin/auth/login', headers={csrf['header_name']: csrf['token']},
-                            json={'username': config['admin_username'], 'password': config['admin_password']})
-        login.raise_for_status()
-        client.get('/admin/auth/me').raise_for_status()
+        # Existing administrators may have changed the seed password.
+        verified_admin = False
+        if compare_seed:
+            login = client.post('/admin/auth/login', headers={csrf['header_name']: csrf['token']},
+                                json={'username': config['admin_username'], 'password': config['admin_password']})
+            login.raise_for_status()
+            client.get('/admin/auth/me').raise_for_status()
+            verified_admin = True
         assert client.post('/admin/categories', json={}).status_code == 403
         replies = []
         for message, age, expected in ([('Kiến thức sơ cứu bỏng nhiệt nhẹ', None, 'answered'),
@@ -213,12 +220,13 @@ def verify(config, seed, *, compare_seed=True, check_ai=True, region='VN-DN'):
             if reply['status'] != expected:
                 raise ValueError(f"Unexpected chat status {reply['status']}, expected {expected}")
             replies.append({'status': reply['status'], 'citations': len(reply['citations'])})
-        csrf = client.get('/admin/auth/csrf').json()['data']
-        assert client.post('/admin/auth/logout', headers={csrf['header_name']: csrf['token']}, json={}).status_code == 204
+        if verified_admin:
+            csrf = client.get('/admin/auth/csrf').json()['data']
+            assert client.post('/admin/auth/logout', headers={csrf['header_name']: csrf['token']}, json={}).status_code == 204
         assert client.get('/admin/auth/me').status_code == 401
     report = {'api': API, 'admin': 'http://127.0.0.1:5173',
               'counts': {key: len(snapshot[key]) for key in ['categories', 'articles', 'sources']},
-              'snapshot_304': True, 'admin_login_logout': True, 'csrf_write_protection': True,
+              'snapshot_304': True, 'admin_login_logout': True if verified_admin else None, 'csrf_write_protection': True,
               'public_lists_match_snapshot': True, 'chat_checks': replies}
     save(LOCAL / 'verification.json', report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -235,7 +243,10 @@ def main():
         raise SystemExit('This local launcher targets Windows. Use component setup instructions on other systems.')
     config = configuration()
     if args.stop:
-        binary = postgres_tools() if (PG_DATA / 'PG_VERSION').exists() else None
+        # Stopping must work offline and retain the PostgreSQL major used by this data directory.
+        binary = Path(os.environ.get('FIRSTAID_PG_BIN') or config.get('postgres_bin') or PG_ROOT / 'pgsql/bin')
+        if not (binary / 'pg_ctl.exe').exists():
+            binary = None
         stop_services(binary)
         print('Local services stopped. Database files retained.')
         return
@@ -243,6 +254,9 @@ def main():
     node, npm = shutil.which('node'), shutil.which('npm.cmd')
     if not node or not npm:
         raise RuntimeError('Install Node.js and npm as required by backend/package.json and admin/package.json.')
+    version = subprocess.run([node, '--version'], capture_output=True, text=True, check=True, creationflags=CREATE_FLAGS)
+    if tuple(int(n) for n in version.stdout.strip().lstrip('v').split('.')) < (22, 12, 0):
+        raise RuntimeError('Node.js 22.12 or later is required.')
     backend_env = ROOT / 'backend/.env'
     if backend_env.exists() and not args.portable_database:
         result = subprocess.run([node, '-e', "console.log(JSON.stringify(require('node:util').parseEnv(require('node:fs').readFileSync(process.argv[1], 'utf8'))))", str(backend_env)],
@@ -251,7 +265,14 @@ def main():
         print('Using PostgreSQL configured in backend/.env.', flush=True)
     else:
         print('Starting the isolated local database...', flush=True)
-        start_postgres(config, postgres_tools())
+        binary = postgres_tools(config)
+        version = subprocess.run([str(binary / 'pg_ctl.exe'), '--version'], capture_output=True, text=True, check=True, creationflags=CREATE_FLAGS)
+        major = version.stdout.strip().split()[-1].split('.')[0]
+        if (PG_DATA / 'PG_VERSION').exists() and (PG_DATA / 'PG_VERSION').read_text().strip() != major:
+            raise RuntimeError('PostgreSQL binary major differs from local data. Set FIRSTAID_PG_BIN to matching binaries; data has been retained.')
+        config['postgres_bin'] = str(binary.resolve())
+        save(CONFIG_FILE, config)
+        start_postgres(config, binary)
         env = {**os.environ, 'DATABASE_URL': f"postgresql://127.0.0.1:{config['database_port']}/{config['database_name']}",
                'DB_USER': config['database_user'], 'DB_PASSWORD': config['database_password']}
     seed = build()
@@ -318,8 +339,11 @@ def main():
             time.sleep(.1)
         if listening(port):
             raise RuntimeError('The previous local backend did not stop.')
-    if not (ROOT / 'backend/node_modules/express').exists():
+    lock_digest = hashlib.sha256((ROOT / 'backend/package-lock.json').read_bytes()).hexdigest()
+    install_stamp = LOCAL / 'backend-dependencies.sha256'
+    if not (ROOT / 'backend/node_modules/express').exists() or not install_stamp.exists() or install_stamp.read_text() != lock_digest:
         run(['cmd.exe', '/c', 'npm.cmd', 'ci'], cwd=ROOT / 'backend', env=env, log=LOCAL / 'backend-install.log')
+        install_stamp.write_text(lock_digest)
     print('Migrating and seeding with the Node.js backend...', flush=True)
     result = subprocess.run([node, str(ROOT / 'backend/scripts/database/seed.js')], cwd=ROOT / 'backend', env=env,
                             capture_output=True, text=True, creationflags=CREATE_FLAGS)
@@ -332,10 +356,10 @@ def main():
     if not listening(port):
         print('Starting the Node.js API...', flush=True)
         process = start([node, str(ROOT / 'backend/src/server.js')], 'backend', cwd=ROOT / 'backend', env=env, state=state)
-        wait_http(API + '/categories', process=process)
+        wait_http(f'http://127.0.0.1:{port}/health/ready', process=process)
     state['backend_fingerprint'] = backend_fingerprint
     save(STATE_FILE, state)
-    snapshot = wait_http(API + '/offline-snapshot?region_code=' + env['PUBLIC_REGION']).json()['data']
+    snapshot = wait_http(API + '/offline-snapshot?schema_version=2').json()['data']
     save(LOCAL / 'server-snapshot.json', snapshot)
     if not args.skip_ai:
         sys.path.insert(0, str(ROOT / 'ai'))
@@ -363,7 +387,7 @@ def main():
             process = start([sys.executable, '-m', 'uvicorn', 'firstaid_rag.app:create_app', '--factory',
                              '--host', '127.0.0.1', '--port', '8001', '--no-access-log', '--app-dir', str(ROOT / 'ai')],
                             'ai', cwd=ROOT / 'ai', env={**env, 'GEMINI_API_KEY': gemini_key, 'AI_INDEX_PATH': str(corpus_path),
-                             'AI_PUBLIC_SNAPSHOT_URL': API + '/offline-snapshot?region_code=' + env['PUBLIC_REGION']}, state=state)
+                             'AI_PUBLIC_SNAPSHOT_URL': API + '/offline-snapshot?schema_version=2'}, state=state)
             wait_http('http://127.0.0.1:8001/health', headers={'X-Internal-Token': config['internal_token']}, process=process)
         elif 'ai' not in state:
             raise RuntimeError('Port 8001 belongs to another service.')
@@ -379,7 +403,7 @@ def main():
     elif 'admin' not in state:
         raise RuntimeError('Port 5173 belongs to another service.')
     verify(config, seed, compare_seed=imported['status'] != 'preserved_existing_data', check_ai=not args.skip_ai, region=env['PUBLIC_REGION'])
-    print('Admin login credentials are stored locally in .local/credentials.json')
+    print('Initial admin credentials are in .local/credentials.json; passwords changed in Admin remain in effect.')
     print('Run Flutter from mobile/: flutter run')
 
 
