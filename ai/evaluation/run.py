@@ -17,8 +17,9 @@ from firstaid_rag.retrieval import topics
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--library", default="../mobile/assets/content/reference_library.json")
-    parser.add_argument("--output", default="evaluation/results.json")
+    root = Path(__file__).resolve().parents[2]
+    parser.add_argument("--library", default=root / 'mobile/assets/content/reference_library.json')
+    parser.add_argument("--output", default=root / '.local/reports/ai-regression.json')
     args = parser.parse_args()
     library = read_json(args.library)
     artifact = compile_corpus(library)
@@ -60,6 +61,7 @@ def main():
                                     "recall_at_5": sum(r["recall_at_5"] for r in retrieval) / len(retrieval),
                                     "answered_citations_valid": sum(r["citations_valid"] for r in answered),
                                     "answered_count": len(answered), "p95_engine_ms": latencies[int(.95 * (len(latencies) - 1))]}
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["splits"], indent=2))
     failures = [r for r in results if not r["correct"] or not r["citations_valid"]]

@@ -10,6 +10,8 @@ import '../../../core/widgets/feature_widgets.dart';
 import '../../first_aid/presentation/quick_aid_pages.dart';
 import '../../first_aid/presentation/reference_article_view.dart';
 import '../../settings/data/content_update_cubit.dart';
+import 'chat_sources_view.dart';
+import '../data/citation_service.dart';
 
 class AssistantPage extends StatefulWidget {
   const AssistantPage({
@@ -461,8 +463,26 @@ class ChatReplyView extends StatelessWidget {
   final VoidCallback onKnowledge;
   final VoidCallback? onRetry;
 
-  void _openRelated(BuildContext context) {
+  Future<void> _openRelated(BuildContext context) async {
     final reply = turn.reply!;
+    if (reply.status == ChatStatus.answered) {
+      try {
+        for (final citation in reply.citations) {
+          await verifyCitation(api, citation, turn.age);
+        }
+      } catch (_) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Chưa thể xác nhận bài liên quan còn đúng phiên bản. Kiểm tra kết nối, cập nhật nội dung và hỏi lại.',
+            ),
+          ),
+        );
+        return;
+      }
+      if (!context.mounted) return;
+    }
     final library = context.read<ContentUpdateCubit>().state.library;
     if (library != null) {
       final matches = library.articles.where(
@@ -630,6 +650,18 @@ class ChatReplyView extends StatelessWidget {
         ],
         sectionGap,
         if (reply.status == ChatStatus.answered) ...[
+          OutlinedButton.icon(
+            icon: const Icon(Icons.library_books_outlined),
+            label: Text('Xem nguồn câu trả lời (${reply.citations.length})'),
+            onPressed: () => openPage(
+              context,
+              ChatSourcesView(
+                citations: reply.citations,
+                api: api,
+                age: turn.age,
+              ),
+            ),
+          ),
           if (reply.articleId != null || reply.categoryCode != null)
             OutlinedButton(
               onPressed: () => _openRelated(context),

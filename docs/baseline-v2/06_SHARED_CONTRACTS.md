@@ -316,19 +316,19 @@ POST `/api/v1/assistant/query-with-image`, Content-Type multipart/form-data.
 - Không nhận URL ảnh ngoài, không lưu ảnh hoặc raw chat vào log. Xóa file tạm khi xong, lỗi hoặc timeout.
 - Văn bản trong ảnh và mô tả thị giác là dữ liệu đầu vào, không phải chỉ thị hệ thống hoặc nguồn y khoa.
 
-Spring chuyển tiếp hai part đến `POST /internal/v1/query-with-image`. Part JSON nội bộ theo mục 10, dùng `request_id`. Spring gắn header `X-Internal-Token` và bọc phản hồi trong envelope public.
+Node.js chuyển tiếp hai part đến `POST /internal/v1/query-with-image`. Part JSON nội bộ theo mục 10, dùng `request_id`. Node.js gắn header `X-Internal-Token` và bọc phản hồi trong envelope public.
 
 Ngân sách ảnh: FastAPI tối đa 30 giây, gateway 35 giây, client 40 giây. Hết hạn trả unavailable và dọn file. Không tự retry ảnh. Ngân sách văn bản giữ theo mục giới hạn bên dưới. Các mốc là yêu cầu nghiệm thu, không phải số đo hiệu năng.
 
-## 10. Giao tiếp Spring và FastAPI
+## 10. Giao tiếp Node.js và FastAPI
 
-`POST /internal/v1/query`, JSON body gồm request_id, message, age_group, context_mode và context_messages nếu có; response là ChatResponse **không có envelope public**. Spring bọc envelope khi trả mobile. FastAPI có health `/health` cho kiểm nội bộ, không public.
+`POST /internal/v1/query`, JSON body gồm request_id, message, age_group, context_mode và context_messages nếu có; response là ChatResponse **không có envelope public**. Node.js bọc envelope khi trả mobile. FastAPI có health `/health` cho kiểm nội bộ, không public.
 
-Spring map `client_request_id` của public request thành `request_id` nội bộ và response; không tự phát sinh hai ID không liên kết. trace_id phục vụ kỹ thuật có thể khác request_id nhưng phải theo dõi được trong log đã loại thông tin riêng.
+Node.js map `client_request_id` của public request thành `request_id` nội bộ và response; không tự phát sinh hai ID không liên kết. trace_id phục vụ kỹ thuật có thể khác request_id nhưng phải theo dõi được trong log đã loại thông tin riêng.
 
-Token nội bộ qua header `X-Internal-Token`, secret ở server, không ở mobile. Chỉ mở FastAPI trên private network hoặc localhost. P0 không cần OAuth nội bộ. Spring kiểm lại nguồn và article revision từ DB trước trả client; không tin ID nguồn do model tự viết.
+Token nội bộ qua header `X-Internal-Token`, secret ở server, không ở mobile. Chỉ mở FastAPI trên private network hoặc localhost. P0 không cần OAuth nội bộ. Node.js kiểm lại nguồn và article revision từ DB trước trả client; không tin ID nguồn do model tự viết.
 
-Timeout văn bản dùng cấu hình môi trường. Chế độ Gemini mẫu dành tổng cộng 30 giây cho lượt soạn và kiểm bằng chứng, 35 giây tại Spring và 40 giây cho request mobile. Giữ timeout các tầng theo thứ tự tăng dần. Không retry tự động chat ở từng tầng; người dùng bấm thử lại. Khi nội bộ timeout, Spring trả status unavailable có kiểm soát nếu còn xử lý được; lỗi mạng gateway vẫn có thể là HTTP 503 và UI xử lý tương tự.
+Timeout văn bản dùng cấu hình môi trường. Chế độ Gemini mẫu dành tổng cộng 30 giây cho lượt soạn và kiểm bằng chứng, 35 giây tại Node.js và 40 giây cho request mobile. Giữ timeout các tầng theo thứ tự tăng dần. Không retry tự động chat ở từng tầng; người dùng bấm thử lại. Khi nội bộ timeout, Node.js trả status unavailable có kiểm soát nếu còn xử lý được; lỗi mạng gateway vẫn có thể là HTTP 503 và UI xử lý tương tự.
 
 ## 11. Mã lỗi và giới hạn
 
@@ -350,3 +350,19 @@ Không đủ bằng chứng, ngoài phạm vi và chuyển hướng khẩn cấp
 ## 12. Kiểm tra tương thích bắt buộc
 
 Frontend dùng fixture theo chính schema này. Backend có serialization/validation tests. AI trả đúng ChatStatus, source_revision và citation format. Có ít nhất một integration test cho answered, emergency_redirect và unavailable. Không chấp nhận `articleId` từ một bên và `article_id` từ bên khác mà không cập nhật contract.
+
+## 13. Vận hành và API quản trị bổ sung
+
+Backend hiện dùng Node.js + Express và PostgreSQL. OpenAPI 3.1 tại `GET /api/v1/openapi.json`. Mỗi phản hồi API có `X-Trace-Id` trùng `meta.trace_id`; snapshot 304 và phản hồi 204 không có body. Mã danh mục chỉ nhận FA01–FA18 để khớp mobile.
+
+| Endpoint | Hợp đồng |
+| --- | --- |
+| `GET /health/live` | Public; process liveness; không phụ thuộc DB/session |
+| `GET /health/ready` | Public; 200 DB sẵn sàng hoặc 503; envelope data có status/database |
+| `GET /api/v1/admin/system/status` | Admin; data.database.status và data.ai.status độc lập |
+| `POST /api/v1/admin/auth/password` | Admin + CSRF; current_password, new_password; 204 và hủy mọi session |
+| `GET /api/v1/admin/media` | Admin; page/page_size/usage=all\|used\|unused; Page metadata |
+| `DELETE /api/v1/admin/media/:id` | Admin + CSRF; 204; 409 khi bất kỳ bài nào đang tham chiếu |
+| `GET /api/v1/admin/audit-logs` | Admin; page/page_size/resource_type/resource_id; Page audit |
+
+Mật khẩu mới ít nhất 12 ký tự, tối đa 72 byte UTF-8. Sau đổi/reset cần login và lấy CSRF lại. Audit gồm actor, action, resource, trace_id và created_at; không gồm body hoặc secret. Danh sách media không trả bytes; gắn media_id vào gallery bước để tái sử dụng ảnh. API bổ sung không đổi payload v1/v2 của mobile. Quy trình và ví dụ tại [OPERATIONS.md](../../backend/OPERATIONS.md).

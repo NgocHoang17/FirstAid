@@ -14,7 +14,7 @@ FirstAid hỗ trợ giáo dục và phổ biến kiến thức sơ cứu ngoại
 | Thành phần | Công nghệ | Trách nhiệm |
 | --- | --- | --- |
 | Mobile | Flutter, BLoC, SQLite | Hướng dẫn offline, tìm kiếm, hỏi đáp |
-| API | Spring Boot, PostgreSQL | Nội dung, Admin auth, snapshot và gateway AI |
+| API | Node.js + Express, PostgreSQL | Nội dung, Admin auth, snapshot và gateway AI |
 | Web Admin | React + TypeScript | Quản lý bài, danh mục, hình và nguồn |
 | RAG | FastAPI, BM25, Gemini tùy cấu hình | Truy xuất bài có nguồn, giữ đối tượng và citation |
 
@@ -26,7 +26,7 @@ FirstAid hỗ trợ giáo dục và phổ biến kiến thức sơ cứu ngoại
 
 ### Chạy ứng dụng với dữ liệu thật trên Windows
 
-Cần Python 3.11+, Node.js theo `admin/package.json`, JDK 21 và Flutter. Script tự tìm JDK 21 trong Android Studio nếu `JAVA_HOME` chưa phù hợp. Lần đầu script tải PostgreSQL portable từ EDB vào thư mục công cụ của dự án.
+Cần Python 3.11+, Node.js 22.12+ (nên dùng Node 24 LTS mới để khớp dependency Admin) và Flutter. Backend không cần JDK/Maven. Lần đầu script tải PostgreSQL portable từ EDB vào thư mục công cụ của dự án; có thể đặt `FIRSTAID_PG_BIN` để dùng PostgreSQL đã cài.
 
 Tại thư mục gốc, chạy:
 
@@ -34,7 +34,7 @@ Tại thư mục gốc, chạy:
 powershell -ExecutionPolicy Bypass -File tools/start-local.ps1
 ```
 
-Lệnh này khởi động PostgreSQL, Spring, chatbot và web Admin, nạp bộ dữ liệu đã biên soạn, rồi kiểm tra API. Mở **http://127.0.0.1:5173** để quản trị. Tài khoản được tạo riêng trên máy và lưu trong `.local/credentials.json`. Database, mật khẩu và log nằm trong `.local/`, được Git bỏ qua.
+Lệnh này khởi động PostgreSQL, Node.js, chatbot và web Admin, nạp bộ dữ liệu đã biên soạn, rồi kiểm tra API. Mở **http://127.0.0.1:5173** để quản trị. Tài khoản được tạo riêng trên máy và lưu trong `.local/credentials.json`. Database, mật khẩu và log nằm trong `.local/`, được Git bỏ qua.
 
 Trong terminal khác, chạy mobile trên Android emulator:
 
@@ -54,13 +54,15 @@ powershell -ExecutionPolicy Bypass -File tools/start-local.ps1 -Stop
 
 Database được giữ lại để lần sau dùng tiếp. Chạy lại lệnh khởi động giữ dữ liệu đã chỉnh bằng Admin.
 
+Admin có thêm thư viện ảnh dùng lại/xóa ảnh chưa sử dụng, nhật ký thao tác, trạng thái AI và đổi mật khẩu. `.local/credentials.json` lưu mật khẩu khởi tạo; sau khi đổi trong Admin, dùng mật khẩu mới. Launcher giữ mật khẩu đã đổi khi khởi động lại.
+
 ### Luồng dữ liệu
 
 1. `mobile/assets/content/reference_library.json` chứa 24 bài, 18 nhóm và 17 nguồn đã biên soạn.
 2. `tools/build_app_data.py` tạo `mobile/assets/content/offline_snapshot.json`. App cài mới đọc được bài và hình đi kèm, không cần mạng.
 3. Lệnh khởi động nạp dữ liệu nội dung vào PostgreSQL khi chưa có bài. Các chỉnh sửa từ Admin được giữ lại.
-4. Spring xuất snapshot. Mobile cập nhật qua **Cài đặt → Kiểm tra cập nhật**, kiểm và ghi SQLite nguyên tử.
-5. Chatbot dùng corpus từ snapshot public của Spring. Gateway kiểm nguồn và revision trước khi trả phản hồi.
+4. Node.js xuất snapshot. Mobile cập nhật qua **Cài đặt → Kiểm tra cập nhật**, kiểm và ghi SQLite nguyên tử.
+5. Chatbot dùng corpus từ snapshot public của Node.js. Gateway kiểm nguồn và revision trước khi trả phản hồi.
 
 Khi chạy bằng launcher, AI kiểm ETag của snapshot mỗi 30 giây và cập nhật corpus. Sau khi sửa dữ liệu biên soạn, chạy `python tools/build_app_data.py`. Dùng `--check` để đối chiếu bản đóng gói.
 

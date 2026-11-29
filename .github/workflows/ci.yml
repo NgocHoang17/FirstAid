@@ -1,0 +1,80 @@
+name: FirstAid checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend-and-ai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: firstaid_test
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: firstaid_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U firstaid_test -d firstaid_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://firstaid_test:ci-test-password@127.0.0.1:5432/firstaid_test
+    steps:
+      # Official action usage: github.com/actions/{checkout,setup-node,setup-python}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            ai/requirements-lock.txt
+            tools/runtime-requirements.txt
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16
+          echo "FIRSTAID_PG_BIN=/usr/lib/postgresql/16/bin" >> "$GITHUB_ENV"
+      - run: npm ci
+        working-directory: backend
+      - run: python -m pip install -r ai/requirements-lock.txt -r tools/runtime-requirements.txt
+      - run: npm test
+        working-directory: backend
+      - run: npm run test:integration
+        working-directory: backend
+      - name: Real Node / FastAPI HTTP integration
+        run: |
+          export FIRSTAID_PYTHON="$(command -v python)"
+          npm run test:system
+        working-directory: backend
+      - name: Python regression and real backup/restore
+        run: python -m pytest ai/tests tools/tests -q
+      - name: Verify shipped content
+        run: python tools/build_app_data.py --check
+      - name: AI authored regression
+        run: python ai/evaluation/run.py
+      - name: Build deployable AI image
+        run: docker build --tag firstaid-ai:ci ai
+  admin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+        working-directory: admin
+      - run: npm test
+        working-directory: admin
+      - run: npm run build
+        working-directory: admin

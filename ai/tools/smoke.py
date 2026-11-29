@@ -1,6 +1,6 @@
 """Start the real local ASGI server, check HTTP responses, and stop it.
 
-Uses only a temporary token and local corpus. Does not call Spring or a provider.
+Uses only a temporary token and local corpus. Does not call Node or a provider.
 """
 import json
 import os
@@ -67,7 +67,7 @@ def main():
                     assert response["status"] == expected
                     statuses.append(expected)
                 print(json.dumps({"health": health.json()["status"], "http_checks": len(statuses),
-                                  "statuses": statuses, "scope": "real FastAPI HTTP; no Spring/database"}))
+                                  "statuses": statuses, "scope": "real FastAPI HTTP; no Node/database"}))
         finally:
             process.terminate()
             try:

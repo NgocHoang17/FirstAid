@@ -12,7 +12,7 @@ API dùng [contract chung](../docs/baseline-v2/06_SHARED_CONTRACTS.md). Web khô
 powershell -ExecutionPolicy Bypass -File tools/start-local.ps1
 ```
 
-Mở <http://127.0.0.1:5173>. Lấy tài khoản quản trị được tạo riêng cho máy trong `.local/credentials.json`. Web đọc và ghi PostgreSQL qua Spring, cùng bộ bài và nguồn mà mobile sử dụng. Lệnh khởi động cũng chạy chatbot và nạp dữ liệu ban đầu. Xem [luồng chạy đầy đủ](../README.md#phát-triển-local).
+Mở <http://127.0.0.1:5173>. Lấy tài khoản quản trị được tạo riêng cho máy trong `.local/credentials.json`. Web đọc và ghi PostgreSQL qua Node.js, cùng bộ bài và nguồn mà mobile sử dụng. Lệnh khởi động cũng chạy chatbot và nạp dữ liệu ban đầu. Xem [luồng chạy đầy đủ](../README.md#phát-triển-local).
 
 ## Kiểm thử giao diện độc lập
 
@@ -30,7 +30,7 @@ Chế độ demo có banner riêng. Bộ bài và nguồn lấy từ thư viện
 ## Cấu hình server riêng
 
 1. Sao chép `.env.example` thành `.env.local`.
-2. Đặt `API_PROXY_TARGET` thành địa chỉ Spring Boot của bạn.
+2. Đặt `API_PROXY_TARGET` thành địa chỉ Node.js + Express của bạn.
 3. Chạy lệnh sau:
 
 ```powershell
@@ -77,6 +77,12 @@ Nguồn PDF cần trang trích trong giới hạn tài liệu. Nguồn WEB dùng
 Mỗi bước có phần **Ảnh hướng dẫn**. Chọn tối đa 6 ảnh JPEG/PNG, 5 MB mỗi ảnh; điền mô tả, thêm chú thích nếu cần. Dùng **Lên/Xuống** để đổi thứ tự. Chọn **Xếp dọc**, **Lưới hai cột** hoặc **Vuốt ngang**, rồi lưu bản nháp. Bản xem trước sử dụng cùng dữ liệu bố cục với mobile. Xuất bản bài sau khi kiểm nội dung và quyền sử dụng ảnh.
 
 Ảnh tải qua API thật, lưu trong PostgreSQL. Người chưa đăng nhập chỉ xem được ảnh của bài đã xuất bản hợp lệ. Kho giữ ảnh chưa gắn bài để dùng lại. Bỏ ảnh khỏi một bước giữ nguyên các liên kết của bước khác.
+
+## Vận hành trong Admin
+
+Khi dùng backend thật, menu có **Thư viện ảnh**, **Nhật ký quản trị**, **Trạng thái hệ thống** và **Đổi mật khẩu**. Nhật ký có lọc và phân trang; trạng thái phân biệt AI trích tài liệu với mô hình sinh câu trả lời. Đổi mật khẩu thu hồi mọi phiên và yêu cầu đăng nhập lại. Nhập sai mật khẩu hiện tại giữ form để thử lại.
+
+Trong từng bước, **Chọn ảnh đã tải lên** dùng lại ảnh trong thư viện mà không tải bản sao. Điền mô tả phù hợp cho lần sử dụng mới. Thư viện chỉ cho xóa ảnh chưa được bài nào tham chiếu, gồm cả bản nháp; máy chủ kiểm tra lại lúc xóa. Các menu vận hành không hiện trong demo chỉ dùng bộ nhớ.
 
 ## Kiểm tra và build
 

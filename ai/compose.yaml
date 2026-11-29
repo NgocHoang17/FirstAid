@@ -1,0 +1,31 @@
+services:
+  ai:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AI_PORT:-8001}:8001"
+    environment:
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Set AI_INTERNAL_TOKEN to match Node}
+      AI_GENERATION_MODE: ${AI_GENERATION_MODE:-extractive}
+      AI_GENERATION_PROVIDER: ${AI_GENERATION_PROVIDER:-gemini}
+      AI_GEMINI_MODEL: ${AI_GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_GENERATION_TIMEOUT_SECONDS: ${AI_GENERATION_TIMEOUT_SECONDS:-30}
+      AI_MAX_REVIEW_DAYS: ${AI_MAX_REVIEW_DAYS:-180}
+      AI_SNAPSHOT_POLL_SECONDS: ${AI_SNAPSHOT_POLL_SECONDS:-30}
+      AI_INDEX_PATH: /app/data/corpus.json
+      AI_PUBLIC_SNAPSHOT_URL: ${AI_PUBLIC_SNAPSHOT_URL:-http://host.docker.internal:8080/api/v1/offline-snapshot?schema_version=2}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - corpus:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  corpus:

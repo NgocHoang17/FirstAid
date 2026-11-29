@@ -1,4 +1,4 @@
-import type { Admin, Entities, FieldError, Page, Resource } from './models';
+import type { Admin, AuditEntry, Entities, FieldError, MediaAsset, MediaUsage, Page, Resource, SystemStatus } from './models';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public fields: FieldError[] = []) { super(message); }
@@ -29,7 +29,7 @@ export class AdminApi {
     if (response.status === 204 && response.ok) return undefined as T;
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
-      if (response.status === 401 && path !== '/auth/login') { this.csrf = null; this.onUnauthorized?.(); }
+      if (response.status === 401 && path !== '/auth/login' && !(path === '/auth/password' && payload?.error?.code === 'INVALID_CREDENTIALS')) { this.csrf = null; this.onUnauthorized?.(); }
       if (payload?.error) throw new ApiError(response.status, payload.error.code, payload.error.message, payload.error.field_errors || []);
       throw new ApiError(response.status, 'HTTP_ERROR', 'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.');
     }
@@ -59,6 +59,18 @@ export class AdminApi {
     return user;
   }
   async logout() { await this.request('/auth/logout', 'POST'); this.csrf = null; }
+  async changePassword(current: string, next: string) {
+    await this.request('/auth/password', 'POST', { current_password: current, new_password: next });
+    this.csrf = null;
+  }
+  media(page = 1, usage: MediaUsage = 'all') { return this.request<Page<MediaAsset>>(`/media?page=${page}&page_size=12&usage=${usage}`); }
+  removeMedia(id: string) { return this.request(`/media/${encodeURIComponent(id)}`, 'DELETE'); }
+  auditLogs(page = 1, resourceType = '') {
+    const params = new URLSearchParams({ page: String(page), page_size: '20' });
+    if (resourceType) params.set('resource_type', resourceType);
+    return this.request<Page<AuditEntry>>(`/audit-logs?${params}`);
+  }
+  systemStatus() { return this.request<SystemStatus>('/system/status'); }
   list<R extends Resource>(resource: R, filters: Record<string, string | number> = {}) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) if (value !== '') params.set(key, String(value));

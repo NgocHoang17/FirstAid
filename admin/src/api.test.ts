@@ -51,4 +51,20 @@ describe('Admin HTTP contract', () => {
     const api = new AdminApi(async path => { const page = new URL(path, 'http://test').searchParams.get('page'); return ok({ items: [{ id: page }], total: 2, page: Number(page), page_size: 100 }); });
     expect((await api.all('sources')).map(x => x.id)).toEqual(['1', '2']);
   });
+  it('wrong current password keeps the session; successful change discards the old CSRF', async () => {
+    let tokenReads = 0, fail = true;
+    const api = new AdminApi(async (path, init) => {
+      if (path.endsWith('/csrf')) { tokenReads++; return ok({ token: 'token-' + tokenReads, header_name: 'X-CSRF-TOKEN' }); }
+      if (path.endsWith('/password')) {
+        expect(JSON.parse(String(init?.body))).toEqual({ current_password: 'old', new_password: 'new-password-long' });
+        if (fail) return new Response(JSON.stringify({ error: { code: 'INVALID_CREDENTIALS', message: 'Wrong password' } }), { status: 401 });
+      }
+      return new Response(null, { status: 204 });
+    });
+    api.onUnauthorized = vi.fn();
+    await expect(api.changePassword('old', 'new-password-long')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(api.onUnauthorized).not.toHaveBeenCalled();
+    fail = false; await api.changePassword('old', 'new-password-long'); await api.removeMedia('id');
+    expect(tokenReads).toBe(2);
+  });
 });
