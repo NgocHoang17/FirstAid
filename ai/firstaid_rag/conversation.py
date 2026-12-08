@@ -2,6 +2,14 @@ import re
 from .policy import decide, any_phrase
 from .retrieval import normalize, topics, TOPICS, VARIANTS, contains
 
+def safety_focus(message):
+    text = normalize(message)
+    if any_phrase(text, ['khong nen', 'can tranh', 'luu y', 'dieu tranh']):
+        return 'warning'
+    if any_phrase(text, ['khi nao', 'di vien', 'goi 115', 'cap cuu']):
+        return 'help'
+    return None
+
 def contextualize(query):
     """Resolve bounded topic references, never trust previous answers as evidence."""
     message=query.message
@@ -24,7 +32,8 @@ def focused_paragraphs(document, message):
     if not sections: return document['paragraphs']
     text=normalize(message)
     prefix=[document['title'],document['paragraphs'][1]]
-    if any_phrase(text,['khong nen','can tranh','luu y','dieu tranh']):
+    focus = safety_focus(message)
+    if focus == 'warning':
         selected=sections['warnings']
     elif any_phrase(text,['dau hieu','nhan biet','trieu chung']):
         selected=sections['recognition']
@@ -37,7 +46,7 @@ def focused_paragraphs(document, message):
         return None
     elif any_phrase(text,['cac buoc','lam gi','can lam','xu ly','xu tri','lam sao','nen lam gi','so cuu nhu the nao']):
         selected=sections['steps']
-    elif any_phrase(text,['khi nao','di vien','goi 115','cap cuu']):
+    elif focus == 'help':
         selected=sections['seek_help']
     else: selected=sections['summary']+sections['quick_actions']
     return list(dict.fromkeys(prefix+selected+sections['warnings']+sections['seek_help']))
