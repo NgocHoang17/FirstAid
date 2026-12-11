@@ -18,7 +18,9 @@ Luồng dữ liệu: **PostgreSQL → backend Node.js `/api/v1` → mobile → S
 
 ## Chạy nhanh với backend đã có
 
-Yêu cầu Flutter >=3.47.0, Dart >=3.13.0 và thiết bị Android/emulator. Build iOS cần Xcode >=26.1.1. Giữ backend đang chạy; chỉ cần FastAPI khi kiểm tra Hỏi đáp. Hướng dẫn dịch vụ: [backend](../backend/README.md), [AI](../ai/README.md).
+Yêu cầu Flutter >=3.38.6, Dart >=3.10.7 và thiết bị Android hoặc emulator. Build iOS cần Xcode >=26.1.1. Giữ backend đang chạy. FastAPI phục vụ phần Hỏi đáp. Xem [hướng dẫn backend](../backend/README.md) và [hướng dẫn AI](../ai/README.md).
+
+Trên Windows, nếu `flutter pub get` báo thiếu quyền tạo liên kết tượng trưng cho plugin, bật **Developer Mode** trong Cài đặt Windows rồi chạy lại lệnh.
 
 ### 1. Kiểm tra API từ máy chạy backend
 

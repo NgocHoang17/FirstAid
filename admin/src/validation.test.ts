@@ -15,15 +15,18 @@ describe('editor validation', () => {
     expect(validate('articles', a)).toEqual([]);
     expect(validate('articles', a, categories, sources, true).map(e => e.field)).toEqual(expect.arrayContaining(['applies_to', 'summary', 'steps', 'references', 'content_checked']));
   });
-  it('enforces PDF bounds and null web pages, active sources and image descriptions', () => {
+  it('enforces source rules and accepts images without descriptions', () => {
     const a = structuredClone(library.articles[0]) as Article;
     const pdf = sources.find(s => s.media_type === 'PDF')!; const web = sources.find(s => s.media_type === 'WEB')!;
     a.references = [{ source_id: pdf.id, page_start: 1, page_end: pdf.page_count! + 1, section_key: 'all', note: '' }];
     expect(validate('articles', a, categories, sources)).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'references.0.page_start' })]));
     a.references[0] = { ...a.references[0], source_id: web.id, page_start: null, page_end: null };
     expect(validate('articles', a, categories, sources, true)).toEqual([]);
-    a.steps[0].image_url = 'javascript:alert(1)'; a.steps[0].alt_text = null;
-    expect(validate('articles', a, categories, sources).map(e => e.field)).toEqual(expect.arrayContaining(['steps.0.image_url', 'steps.0.alt_text']));
+    a.steps[0].image_url = 'https://example.test/step.png'; a.steps[0].alt_text = null;
+    a.steps[0].images = [{ media_id: 'image-test', url: '/api/v1/media/image-test', alt_text: '', caption: '' }];
+    expect(validate('articles', a, categories, sources, true)).toEqual([]);
+    a.steps[0].image_url = 'javascript:alert(1)';
+    expect(validate('articles', a, categories, sources).map(e => e.field)).toEqual(['steps.0.image_url']);
     expect(validate('articles', a, categories, sources.map(s => ({ ...s, is_active: false })), true).map(e => e.field)).toContain('references.0.source_id');
   });
 });

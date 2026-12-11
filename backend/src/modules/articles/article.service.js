@@ -78,16 +78,18 @@ class Articles {
       if (ids.has(id)) throw invalid('steps', 'ID bước bị trùng');
       ids.add(id);
       const title = C.text(s, 'title', 200, true), instruction = C.text(s, 'instruction', 4000, true);
-      const asset = C.text(s, 'asset_key', 200), image = C.https(C.text(s, 'image_url', 2000), 'image_url'), alt = C.text(s, 'alt_text', 1000);
+      const asset = C.text(s, 'asset_key', 200), image = C.https(C.text(s, 'image_url', 2000), 'image_url');
+      const alt = C.text(s, 'alt_text', 1000) ?? (asset || image ? `Ảnh minh họa cho bước ${i + 1}: ${title}` : null);
       if (asset && !this.config.assetKeys.has(asset)) throw invalid('asset_key', 'Asset không nằm trong ứng dụng');
-      if ((asset || image) && !alt) throw invalid('alt_text', 'Ảnh cần mô tả');
       const layout = s.image_layout == null ? 'stacked' : C.value(s, 'image_layout', ['stacked', 'grid', 'carousel']);
       const images = [], mediaIds = new Set();
       for (const picture of (s.images == null ? [] : C.objects(s, 'images', 6))) {
         const mediaId = C.uuid(picture, 'media_id');
         if (mediaIds.has(mediaId) || !(await this.db.query('SELECT id FROM media_assets WHERE id=$1 FOR KEY SHARE', [mediaId])).rowCount) throw invalid('images', 'Ảnh không tồn tại hoặc bị trùng');
         mediaIds.add(mediaId);
-        images.push({ media_id: mediaId, url: '/api/v1/media/' + mediaId, alt_text: C.text(picture, 'alt_text', 1000, true), caption: C.text(picture, 'caption', 1000) || '' });
+        const caption = C.text(picture, 'caption', 1000);
+        const altText = C.text(picture, 'alt_text', 1000) ?? caption ?? `Ảnh ${images.length + 1} cho bước ${i + 1}: ${title}`;
+        images.push({ media_id: mediaId, url: '/api/v1/media/' + mediaId, alt_text: altText, caption: caption ?? '' });
       }
       await this.db.query(`INSERT INTO article_steps(id,article_id,position,title,instruction,asset_key,image_url,alt_text,image_layout,images_json)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [id, articleId, i + 1, title, instruction, asset, image, alt, layout, JSON.stringify(images)]);

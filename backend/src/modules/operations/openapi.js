@@ -22,7 +22,7 @@ const schemas = {
   Category: obj({ id: uuid, ...categoryFields }, ['id', ...Object.keys(categoryFields)]),
   SourceInput: { ...obj(sourceFields, ['code', 'title', 'publisher', 'media_type']), description: 'PDF requires page_count. WEB requires HTTPS original_url and null page_count. Revision is assigned by the server.' },
   Source: obj({ id: uuid, ...sourceFields, revision: int(1) }),
-  StepImage: obj({ media_id: uuid, url: str(), alt_text: str(1000, { minLength: 1 }), caption: str(1000) }, ['media_id', 'alt_text']),
+  StepImage: obj({ media_id: uuid, url: str(), alt_text: { ...nullable(str(1000)), description: 'Optional on write. The server supplies a label if omitted or blank.' }, caption: str(1000) }, ['media_id']),
   Step: obj({ id: uuid, position: int(1, 50), title: str(200), instruction: str(4000), asset_key: nullable(str(200)), image_url: nullable(str(2000, { pattern: '^https://' })), alt_text: nullable(str(1000)), image_layout: enumeration(['stacked', 'grid', 'carousel']), images: arr(ref('StepImage'), 6) }, ['position', 'title', 'instruction']),
   Reference: obj({ source_id: uuid, page_start: nullable(int(1, 100000)), page_end: nullable(int(1, 100000)), section_key: str(80), note: nullable(str(4000)) }, ['source_id']),
   ArticleInput: obj({ ...articleFields, content_checked: bool }, articleRequired),

@@ -81,13 +81,17 @@ test('existing clients retain auth, CRUD, publication, media and snapshot behavi
   await t.test('nested save keeps duplicate references; invalid nested writes roll back completely', async () => {
     const b = clone(template);
     b.references.push({ ...b.references[0], note: 'second reference to same source' });
-    b.steps[0].images = [{ media_id: image.id, url: 'https://untrusted.invalid/', alt_text: 'Test image', caption: '' }];
+    b.steps[0].images = [{ media_id: image.id, url: 'https://untrusted.invalid/', alt_text: '  ', caption: '' }];
+    b.steps[0].image_url = 'https://example.test/step.png';
+    delete b.steps[0].alt_text;
     b.steps[0].image_layout = 'grid';
     const r = await write('/admin/articles', b); assert.equal(r.status, 201, JSON.stringify(r.error));
     created = r.data;
     assert.equal(created.status, 'DRAFT'); assert.equal(created.content_revision, 1);
     assert.equal(created.references.length, b.references.length);
     assert.equal(created.steps[0].images[0].url, image.url);
+    assert.equal(created.steps[0].images[0].alt_text, `Ảnh 1 cho bước 1: ${b.steps[0].title}`);
+    assert.equal(created.steps[0].alt_text, `Ảnh minh họa cho bước 1: ${b.steps[0].title}`);
     assert.equal((await req('/articles/' + created.id)).status, 404);
     const invalid = { ...created, expected_revision: 1, title: 'must roll back', steps: [{ ...created.steps[0], position: 2 }] };
     assert.equal((await write('/admin/articles/' + created.id, invalid, 'PUT')).status, 400);

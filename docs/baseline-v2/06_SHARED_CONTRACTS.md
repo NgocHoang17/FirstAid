@@ -164,11 +164,11 @@ Validation publish: đủ title, category, variant, age_group, applies_to, summa
 }
 ```
 
-Thứ tự mảng là thứ tự hiển thị. Tối đa 6 ảnh mỗi bước; không trùng media_id trong một bước. `image_layout` gồm `stacked`, `grid`, `carousel`, mặc định `stacked`. Khi chữ lớn hoặc màn quá hẹp, lưới chuyển thành xếp dọc. Mô tả ảnh bắt buộc, chú thích tùy chọn.
+Thứ tự mảng là thứ tự hiển thị. Tối đa 6 ảnh mỗi bước. Mỗi `media_id` chỉ xuất hiện một lần trong một bước. `image_layout` mặc định là `stacked` và hỗ trợ `grid`, `carousel`. Khi chữ lớn hoặc màn quá hẹp, lưới chuyển thành xếp dọc. Mô tả và chú thích ảnh đều tùy chọn.
 
 Admin tải một file qua POST `/api/v1/admin/media`, multipart part `file`, có session ADMIN và CSRF. Chỉ nhận JPEG/PNG giải mã được, tối đa 5 MiB và 16 megapixel. Server chuẩn hóa ảnh, bỏ metadata nhúng và trả 201 với `{id,url,width,height}` trong `data`. File vượt giới hạn multipart trả 413. Không lưu tên file như đường dẫn server.
 
-PUT Article gửi media_id, alt_text và caption; server tự tạo URL theo ID, không tin URL client. Bố cục và danh sách ảnh được lưu cùng transaction của bài. Lưu sửa bài public đưa bài về nháp theo quy tắc revision chung.
+PUT Article gửi `media_id` và có thể gửi `alt_text`, `caption`. Server tạo URL theo ID. Khi mô tả trống, server dùng chú thích hoặc tạo nhãn từ tên bước cho trình đọc màn hình. Ảnh bổ sung và hình đóng gói của bước cũng dùng nhãn theo tên bước khi thiếu mô tả. Bố cục và danh sách ảnh được lưu cùng transaction của bài. Lưu sửa bài public đưa bài về nháp theo quy tắc revision chung.
 
 GET `/api/v1/media/{id}` trả byte ảnh. Admin được xem ảnh đang biên tập. Người dùng công khai chỉ xem ảnh có liên kết tới bài public hợp lệ, danh mục và nguồn đang dùng. Gỡ xuất bản chặn đọc công khai ở request sau. Không cache HTTP công khai ảnh draft hoặc ảnh đã gỡ.
 
