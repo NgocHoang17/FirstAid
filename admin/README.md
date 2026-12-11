@@ -88,7 +88,7 @@ Nguồn PDF cần trang trích trong giới hạn tài liệu. Nguồn WEB dùng
 
 ## Ảnh hướng dẫn
 
-Mỗi bước có phần **Ảnh hướng dẫn**. Chọn tối đa 6 ảnh JPEG/PNG, 5 MB mỗi ảnh; điền mô tả, thêm chú thích nếu cần. Dùng **Lên/Xuống** để đổi thứ tự. Chọn **Xếp dọc**, **Lưới hai cột** hoặc **Vuốt ngang**, rồi lưu bản nháp. Bản xem trước sử dụng cùng dữ liệu bố cục với mobile. Xuất bản bài sau khi kiểm nội dung và quyền sử dụng ảnh.
+Mỗi bước có phần **Ảnh hướng dẫn**. Chọn tối đa 6 ảnh JPEG/PNG, 5 MB mỗi ảnh. Bạn có thể để trống mô tả và chú thích khi lưu hoặc xuất bản. Dùng **Lên/Xuống** để đổi thứ tự. Chọn **Xếp dọc**, **Lưới hai cột** hoặc **Vuốt ngang**, rồi lưu bản nháp. Bản xem trước sử dụng cùng dữ liệu bố cục với mobile. Xuất bản bài sau khi kiểm nội dung và quyền sử dụng ảnh.
 
 Ảnh tải qua API thật, lưu trong PostgreSQL. Người chưa đăng nhập chỉ xem được ảnh của bài đã xuất bản hợp lệ. Kho giữ ảnh chưa gắn bài để dùng lại. Bỏ ảnh khỏi một bước giữ nguyên các liên kết của bước khác.
 
@@ -96,7 +96,7 @@ Mỗi bước có phần **Ảnh hướng dẫn**. Chọn tối đa 6 ảnh JPEG
 
 Khi dùng backend thật, menu có **Thư viện ảnh**, **Nhật ký quản trị**, **Trạng thái hệ thống** và **Đổi mật khẩu**. Nhật ký có lọc và phân trang; trạng thái phân biệt AI trích tài liệu với mô hình sinh câu trả lời. Đổi mật khẩu thu hồi mọi phiên và yêu cầu đăng nhập lại. Nhập sai mật khẩu hiện tại giữ form để thử lại.
 
-Trong từng bước, **Chọn ảnh đã tải lên** dùng lại ảnh trong thư viện mà không tải bản sao. Điền mô tả phù hợp cho lần sử dụng mới. Thư viện chỉ cho xóa ảnh chưa được bài nào tham chiếu, gồm cả bản nháp; máy chủ kiểm tra lại lúc xóa. Các menu vận hành không hiện trong demo chỉ dùng bộ nhớ.
+Trong từng bước, **Chọn ảnh đã tải lên** dùng lại ảnh trong thư viện mà không tải bản sao. Bạn có thể bổ sung mô tả riêng cho lần sử dụng mới. Thư viện chỉ cho xóa ảnh chưa được bài nào tham chiếu, kể cả bài nháp. Máy chủ kiểm tra lại lúc xóa. Các menu vận hành không hiện trong demo chỉ dùng bộ nhớ.
 
 ## Kiểm tra và build
 

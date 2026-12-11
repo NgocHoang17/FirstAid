@@ -38,7 +38,7 @@ export function ArticleFields({ article: a, categories, sources, change, api, on
           </select>
         </Field>
         <StepIllustration step={s}/><StepMediaEditor step={s} api={api} onBusy={onMediaBusy} change={next => set('steps', a.steps.map((item, n) => n === i ? next : item))}/>
-        <details><summary>Minh họa và khả năng tiếp cận</summary><div className="form-grid"><Field label="URL ảnh bổ sung (HTTPS)"><input id={`field-steps.${i}.image_url`} value={s.image_url || ''} onChange={e => updateStep(i, 'image_url', nullable(e.target.value))}/></Field><div className="full"><Field label="Mô tả hình"><input id={`field-steps.${i}.alt_text`} value={s.alt_text || ''} onChange={e => updateStep(i, 'alt_text', nullable(e.target.value))}/></Field></div></div></details>
+        <details><summary>Minh họa và khả năng tiếp cận</summary><div className="form-grid"><Field label="URL ảnh bổ sung (HTTPS)"><input id={`field-steps.${i}.image_url`} value={s.image_url || ''} onChange={e => updateStep(i, 'image_url', nullable(e.target.value))}/></Field><div className="full"><Field label="Mô tả hình" hint="Không bắt buộc."><input id={`field-steps.${i}.alt_text`} value={s.alt_text || ''} onChange={e => updateStep(i, 'alt_text', nullable(e.target.value))}/></Field></div></div></details>
       </div>)}
       <button type="button" className="add-button" onClick={() => set('steps', [...a.steps, { position: a.steps.length + 1, title: '', instruction: '', asset_key: null, image_url: null, alt_text: null }])}><Plus size={17}/>Thêm bước</button>
     </section>

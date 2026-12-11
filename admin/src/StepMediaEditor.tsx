@@ -8,7 +8,7 @@ import { MediaLibrary } from './MediaLibrary';
 export function StepGallery({ step }: { step: Step }) {
   if (!step.images?.length) return null;
   return <div className={`step-gallery layout-${step.image_layout || 'stacked'}`} aria-label="Ảnh hướng dẫn">
-    {step.images.map(image => <figure key={image.media_id}><img src={image.url} alt={image.alt_text}/>{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}
+    {step.images.map((image, index) => <figure key={image.media_id}><img src={image.url} alt={image.alt_text?.trim() || image.caption?.trim() || `Ảnh ${index + 1} cho bước ${step.position}`}/>{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}
   </div>;
 }
 
@@ -59,7 +59,7 @@ export function StepMediaEditor({ step, change, api, onBusy }: { step: Step; cha
       {images.map((image, index) => <div className="media-item" key={image.media_id}>
         <img src={image.url} alt={image.alt_text || `Ảnh đang biên tập ${index + 1}`}/>
         <div className="media-details">
-          <Field label={`Mô tả ảnh ${index + 1}`} required hint="Mô tả nội dung để người dùng đọc màn hình hiểu được ảnh."><input value={image.alt_text} onChange={e => update(index, { alt_text: e.target.value })}/></Field>
+          <Field label={`Mô tả ảnh ${index + 1}`} hint="Không bắt buộc. Nhập mô tả nếu muốn bổ sung thông tin cho người dùng trình đọc màn hình."><input value={image.alt_text} onChange={e => update(index, { alt_text: e.target.value })}/></Field>
           <Field label={`Chú thích ảnh ${index + 1}`}><textarea rows={2} value={image.caption} onChange={e => update(index, { caption: e.target.value })}/></Field>
           <div className="actions"><button type="button" disabled={index === 0} onClick={() => { const next=[...images]; [next[index-1],next[index]]=[next[index],next[index-1]]; change({...step,images:next}); }}>Lên</button>
             <button type="button" disabled={index === images.length-1} onClick={() => { const next=[...images]; [next[index+1],next[index]]=[next[index],next[index+1]]; change({...step,images:next}); }}>Xuống</button>
