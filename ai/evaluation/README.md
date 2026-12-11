@@ -1,5 +1,7 @@
 # Đánh giá RAG local
 
+Xem [minh chứng đánh giá đồ án](../../docs/AI_EVALUATION.md) để đọc kết quả Gemini thật, đối chiếu thủ công và cách tái hiện.
+
 `cases.py` chứa 120 câu tự biên soạn để kiểm hồi quy phần mềm: 60 kiến thức, 20 sự cố, 15 thiếu hoặc mâu thuẫn dữ kiện, 15 phạm vi và 10 injection/quiz. Gold label chỉ định trạng thái và variant bài từ catalogue đã kiểm. Không sinh gold label bằng kết quả tìm kiếm.
 
 Các nhóm diễn đạt tương đương nằm cùng split: 40 câu tune, 80 câu test. Script kiểm hai split không trùng family. Tuy nhiên bộ câu hỏi do cùng bên triển khai biên soạn. Các lỗi đã được dùng để sửa chương trình. Vì vậy đây là regression suite, không phải tập đánh giá độc lập hoặc test chưa từng xem.
